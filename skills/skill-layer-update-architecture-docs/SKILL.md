@@ -8,7 +8,7 @@ description: >
     planning after a merge request, or runs
     /skill-layer-update-architecture-docs. Default is list-only. Writing
     requires an explicit ask in the current turn. Notion Task fill
-    stays on catalog socket task-fill.
+    remains on catalog socket task-fill.
 metadata:
     short-description: "Write adjudicated facts into planning docs"
 ---

@@ -30,7 +30,7 @@ Read `~/.grok/skills/modules/shared/write-gate.md`.
 
 1. When the owner did not name files and no `WatchMedia` is present, list `*.mp4` `*.mkv` `*.webm` `*.m4a` `*.mp3` under `~/Videos` at depth 1. Mark a sibling `[Transcript]*.txt` as already done. Report and stop.
 2. Send `{"op":"probe"}` to `~/.grok/skills/skill-module-buzz-transcribe/SKILL.md`. If `cuda_available` is false, stop. Install the Flatpak NVIDIA GL extension that matches `nvidia-smi` driver version, then probe again.
-3. After model load, `nvidia-smi --query-compute-apps` MUST show a Python process. If VRAM stays at compositor idle, stop.
+3. After model load, `nvidia-smi --query-compute-apps` MUST show a Python process. If VRAM remains at compositor idle, stop.
 4. Fill language from the watch URL language field, else CJK in the title as Chinese, else English. If still unclear, ask the owner.
 5. Call the Buzz module once per file with the JSON below. Wait for each `BuzzResult`.
 6. Record every `transcript_path`. Do not fill Resource Title here.

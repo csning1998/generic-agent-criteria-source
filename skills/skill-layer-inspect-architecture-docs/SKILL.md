@@ -44,12 +44,12 @@ Do not assume a host path. Do not assume a cloud or on-prem product.
 4. Read the adjudication file first. Treat it as the authority for any fact it already names.
 5. Extract normative claims from the overview, topic files, and work list. Compare each claim to the adjudication file and to the other topic files.
 6. Classify each finding. Use only these classes:
-    - `requirement`: two normative statements cannot both hold
+    - `requirement`: two normative statements cannot both be true
     - `ownership`: two parties claim exclusive ownership of one resource
     - `sequence`: a stated order contains a cycle
     - `authority`: two files both claim to be the source for the same fact
     - `lifecycle`: a secret or credential is specified to persist in a shared inspectable snapshot
-    - `role_mix`: a verified-implementation file holds an unexecuted plan, or a plan file is treated as runtime truth
+    - `role_mix`: a verified-implementation file contains an unexecuted plan, or a plan file is treated as runtime truth
 
 7. If the adjudication file already picks one side, emit `status` `stale` with the losing cite. Do not reopen it.
 8. If this turn already contains an owner pick, emit `status` `ready_to_write`. Do not edit files.

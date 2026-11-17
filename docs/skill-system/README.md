@@ -17,7 +17,7 @@ The Input, Output, Validation, and Backtrack section names come from ForceInject
 | `reference/docs/ddd-skill-system-design.en.md`   | Upstream design document, section 1.3                                                                                                                                  |
 | `reference/skills/interface-example.SKILL.en.md` | Copy of upstream `skills/ddd-contexts/SKILL.en.md`                                                                                                                     |
 
-Do not copy `ddd-scope` through `ddd-openspec-bridge` into `~/.grok/skills/`. Those nine skills are a modeling pipeline. The owner already holds the model in an external context contract.
+Do not copy `ddd-scope` through `ddd-openspec-bridge` into `~/.grok/skills/`. Those nine skills are a modeling pipeline. The owner already maintains the model in an external context contract.
 
 ## Section 2. Interface taken from ForceInjection
 
@@ -53,7 +53,7 @@ A `skill-*` that calls module skills is a layer.
 
 The layer owns variable names, fill rules, and the Notion (or later gRPC) property list. The layer collects each module JSON and builds the next module input.
 
-Every layer `SKILL.md` MUST set frontmatter `effort` to `low`, `medium`, or `high`. That value is the spawn budget for delegated work. The parent GUI session may stay on high or extra high.
+Every layer `SKILL.md` MUST set frontmatter `effort` to `low`, `medium`, or `high`. That value is the spawn budget for delegated work. The parent GUI session may remain on high or extra high.
 
 When spawning a child for that skill, map `effort` as follows.
 
@@ -76,13 +76,13 @@ Do not spawn bare `general-purpose` for `low` or `medium`. That child inherits t
 
 ### Item D. Isolation
 
-If the Notion API changes, only the Notion module changes. yt-dlp and Buzz modules stay untouched.
+If the Notion API changes, only the Notion module changes. yt-dlp and Buzz modules remain untouched.
 
-If the owner later replaces Notion with a self-hosted API, only the write module changes. Layer fill tables stay.
+If the owner later replaces Notion with a self-hosted API, only the write module changes. Layer fill tables remain unchanged.
 
 ## Section 4. Catalog handoff
 
-A catalog socket names an external layer. The layer file stays outside this tree.
+A catalog socket names an external layer. The layer file resides outside this tree.
 
 1. The layer calls modules in this tree and keeps each module artifact.
 2. The layer writes one payload file under `/tmp/<socket id>/<id>/` with mode `0700`.

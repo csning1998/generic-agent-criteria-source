@@ -477,7 +477,7 @@ class _CommentBlockTracker:
 def find_register_violations(text: str, is_markdown: bool = False) -> list[str]:
     """Return one tagged finding per mechanical register check in text.
 
-    Each returned string starts with `[VIOLATION]` or `[REMINDER]`. See
+    Each returned string starts with `[VIOLATION]` or `[REMINDER]`. Refer to
     the VIOLATION/REMINDER constants above for the distinction.
 
     Every pattern above requires a `#`/`//` marker on the line, built

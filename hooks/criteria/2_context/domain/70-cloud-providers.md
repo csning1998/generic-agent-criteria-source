@@ -6,7 +6,7 @@ Sections 1, 5, 8, and 9 of `ENGINEERING_PRINCIPLES.md` are prerequisites for thi
 
 1. **Organization Level Is Upstream**. Organization policy, tenant settings, and the cloud identity directory are upstream. A workload is downstream. Section 1 Item B of `ENGINEERING_PRINCIPLES.md` applies. A workload MUST NOT change an organization-level setting.
 
-2. **Account and Project Boundary**. An account, a project, and a subscription MUST match a trust boundary and a failure-domain boundary, and MUST match the Terraform state split. See Section 2 Item C of `50-terraform.md`.
+2. **Account and Project Boundary**. An account, a project, and a subscription MUST match a trust boundary and a failure-domain boundary, and MUST match the Terraform state split. Refer to Section 2 Item C of `50-terraform.md`.
 
 3. **Static Key Prohibition**. A long-lived cloud access key, service-account key file, or application secret is forbidden. Section 8 Item A of `ENGINEERING_PRINCIPLES.md` applies. CI access to a cloud MUST use OIDC federation.
 

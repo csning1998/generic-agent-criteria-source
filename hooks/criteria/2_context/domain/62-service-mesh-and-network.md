@@ -34,7 +34,7 @@ One cluster MAY run both modes. The mix boundary MUST be recorded. The mix MUST 
 
 ## Section 4. Consul Connect
 
-1. **ACL Prerequisite**. Before Connect is enabled, ACL MUST already default to `deny`. See Section 5 of `40-identity-and-secrets.md`.
+1. **ACL Prerequisite**. Before Connect is enabled, ACL MUST already default to `deny`. Refer to Section 5 of `40-identity-and-secrets.md`.
 
 2. **Intention as the Authorization Source**. Service-to-service authorization MUST be an intention in version control. An intention created by hand through the API MUST NOT be long-term state. Section 9 Item A of `ENGINEERING_PRINCIPLES.md` applies.
 

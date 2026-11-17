@@ -8,7 +8,7 @@ Sections 1, 6, and 7 of `ENGINEERING_PRINCIPLES.md` are prerequisites for this f
 
 2. **Explicit Host Distribution**. Placement of a virtual machine on a physical host MUST be readable in the declared configuration (an anti-affinity rule, a host group, or a placement policy). Section 1 Item C of `ENGINEERING_PRINCIPLES.md` applies. A majority of members of a quorum component MUST NOT share one physical host or one storage pool.
 
-3. **Image Source**. A virtual machine MUST be created from an immutable image. See `52-packer-vagrant.md`. Cloning an already-running machine as the create method is forbidden. That method cannot trace the source and violates Section 9 Item A of `ENGINEERING_PRINCIPLES.md`.
+3. **Image Source**. A virtual machine MUST be created from an immutable image. Refer to `52-packer-vagrant.md`. Cloning an already-running machine as the create method is forbidden. That method cannot trace the source and violates Section 9 Item A of `ENGINEERING_PRINCIPLES.md`.
 
 4. **Snapshots Are Not Backups**. A snapshot is a short-lived recovery point and MUST have an expiry. A snapshot MUST NOT count as the recovery path in Section 7 Item D of `ENGINEERING_PRINCIPLES.md`. A backup MUST be a data copy that does not live only on the virtualization layer.
 

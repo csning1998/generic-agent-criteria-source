@@ -44,7 +44,7 @@ Before the executing Agent writes or edits a playbook, the executing Agent MUST 
 
 2. **Convergence Verification**. CI MUST run the play twice. The second run MUST report zero changed tasks. A task that reports changed on the second run is a defect.
 
-3. **Serialization**. A change to a quorum component (see `80-stateful-and-quorum.md`) MUST set `serial: 1` or a stricter value, and MUST set `max_fail_percentage: 0`.
+3. **Serialization**. A change to a quorum component (refer to `80-stateful-and-quorum.md`) MUST set `serial: 1` or a stricter value, and MUST set `max_fail_percentage: 0`.
 
 ## Section 6. Sensitive Values
 

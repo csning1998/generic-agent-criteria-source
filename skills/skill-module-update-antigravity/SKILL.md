@@ -33,7 +33,7 @@ A layer already chose products, URLs, and install roots.
 
 `op` is `probe` or `replace`. For `probe`, the URL and root keys may be omitted.
 
-Optional `ide_sha256` and `hub_sha256` contain a 64-hex digest. The archive is rejected on mismatch. The upstream download page and release index publish no checksum or signature (checked 2026-10-31). The digest must come from the owner.
+Optional `ide_sha256` and `hub_sha256` each contain a 64-hex digest. The archive is rejected on mismatch. The upstream download page and release index publish no checksum or signature (checked 2026-10-31). The digest must come from the owner.
 Every `old_*_version` MUST match `[A-Za-z0-9][A-Za-z0-9._+-]*` without `..`.
 Every `*_root` MUST resolve under `/opt` or at least two levels below the home directory.
 

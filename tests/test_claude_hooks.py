@@ -354,7 +354,7 @@ def test_main_flags_bare_it_from_on_disk_file(
 
 def test_find_register_violations_flags_that_relative_clause() -> None:
     """401(f) Relative Clause Formation: 'that' MUST NOT introduce a clause."""
-    text = "# The retry loop resumes that applies the last cursor forward."
+    text = "# The retry loop reads the cursor that applies to the last page."
     violations = post_write_review.find_register_violations(text)
     assert any("relative clause" in v for v in violations)
 
@@ -1161,7 +1161,7 @@ def test_main_skips_markdown_frontmatter(tmp_path, monkeypatch) -> None:
 
 
 def test_main_skips_markdown_fenced_code(tmp_path, monkeypatch) -> None:
-    """A fenced code sample is not prose and skips the register scan."""
+    """A fenced code sample is excluded from the register scan as non-prose."""
     bare = "it"
     target = tmp_path / "notes.md"
     target.write_text(

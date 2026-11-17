@@ -78,4 +78,4 @@ Official source URL is <https://developer.hashicorp.com/vault/docs/deploy/kubern
 
 3. **One Application, One Principal**. Two applications MUST NOT share one federated service account. Section 8 Item B of `ENGINEERING_PRINCIPLES.md` applies.
 
-4. **Key File Prohibition**. A service-account JSON key file MUST NOT be created. The organization policy MUST block key creation. An exception MUST be a named entry in `planning/decisions.md` and MUST carry an end date.
+4. **Key File Prohibition**. A service-account JSON key file MUST NOT be created. The organization policy MUST block key creation. An exception MUST be a named entry in `planning/decisions.md` and MUST include an end date.

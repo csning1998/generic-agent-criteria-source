@@ -14,7 +14,7 @@ Official source URL is <https://istio.io/latest/docs/overview/dataplane-modes/>
 
 One cluster MAY run both modes. The mix boundary MUST be recorded. The mix MUST NOT spread without a record.
 
-1. **L7 Capability Enabled on Demand**. A waypoint MUST be created only in a namespace that needs L7 (HTTP routing, header authorization, or request-level metrics). A namespace that does not need L7 MUST NOT receive a waypoint, so that the failure surface stays small.
+1. **L7 Capability Enabled on Demand**. A waypoint MUST be created only in a namespace that needs L7 (HTTP routing, header authorization, or request-level metrics). A namespace that does not need L7 MUST NOT receive a waypoint. The failure surface therefore remains small.
 
 ## Section 2. Identity
 

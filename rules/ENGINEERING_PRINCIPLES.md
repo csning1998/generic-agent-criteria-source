@@ -8,7 +8,7 @@ Before modifying `terraform/`, `ansible/`, or `packer/` directories governed by 
 
 Modifying files prior to inspection introduces unadjudicated naming conventions and dependency cycles into shared paths.
 
-## Section 2. Shared Modules Stay Generic
+## Section 2. Shared Modules Remain Generic
 
 Shared modules (`terraform/modules/`, `ansible/roles/utils_*`) MUST declare only resource structures. Environment aliases and product identifiers MUST be passed in by callers. Modifying a shared module is prohibited unless the prompt contains the explicit execution phrase `leave generic module`.
 
@@ -24,7 +24,7 @@ Generating secrets within a consumer layer causes loss of the sole decryption ke
 
 When reality drifts from declarations, the system MUST modify the declaration source or MUST halt after an assertion failure. Introducing `psql`, `ALTER USER`, or `local-exec` into plays, Terraform configurations, Packer templates, standalone scripts, Makefiles, or CI pipelines as remediation steps is strictly prohibited. Read-only debugging on guest systems remains outside the hook gate. Modifying passwords or clearing dirty states using guest SQL masks declarative drift, causing repeated drift during subsequent deployments. Such commands require the turn-specific authorization phrase `allow guest sql` from the owner and MUST NOT be written to disk files.
 
-## Section 5. Stay In Scope
+## Section 5. Remain In Scope
 
 Execution MUST be confined strictly to the designated scope. Defects identified outside the designated scope MUST be reported in dialogue text without modifying out-of-scope files.
 

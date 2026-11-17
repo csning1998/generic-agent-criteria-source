@@ -36,7 +36,7 @@ After `use_lockfile` is enabled, the IAM policy MUST also grant `s3:GetObject`, 
 
 1. **Runtime Patching**. A `local-exec` provisioner is forbidden. A `remote-exec` provisioner is forbidden. A `null_resource` or `terraform_data` that runs a script to fill a field the provider does not manage is forbidden. When the provider lacks a field, the executing Agent MUST file an upstream issue and MUST record a deferral in `planning/decisions.md`.
 
-2. **Implicit Defaults**. A `variable` MUST NOT carry a `default` that changes resource topology. A default is allowed only on a parameter that does not change topology, such as a tag or a description.
+2. **Implicit Defaults**. A `variable` MUST NOT declare a `default` which changes resource topology. A default is allowed only on a parameter that does not change topology, such as a tag or a description.
 
 3. **Dynamic Identifier Concatenation**. Deriving another layer's ARN, `self_link`, or resource ID by string concatenation is forbidden. A cross-layer read MUST use `terraform_remote_state` or a named data source from the provider.
 
@@ -44,7 +44,7 @@ After `use_lockfile` is enabled, the IAM policy MUST also grant `s3:GetObject`, 
 
 1. **Plan Artifact Is the Review Object**. CI MUST write a binary plan with `terraform plan -out=tfplan`. The apply stage MUST apply that same plan file. The apply stage MUST NOT plan again.
 
-2. **Destructive Changes**. When a plan contains `destroy` or `must be replaced`, Section 7 Item B of `ENGINEERING_PRINCIPLES.md` applies. The executing Agent MUST ask the owner for a separate confirmation. A resource that holds durable data MUST default `prevent_destroy` to true. Turning that flag off MUST be explained in the commit message.
+2. **Destructive Changes**. When a plan contains `destroy` or `must be replaced`, Section 7 Item B of `ENGINEERING_PRINCIPLES.md` applies. The executing Agent MUST ask the owner for a separate confirmation. A resource which stores durable data MUST default `prevent_destroy` to true. Turning that flag off MUST be explained in the commit message.
 
 3. **Targeting**. `-target` is allowed only during incident remediation. A regular pipeline MUST NOT pass `-target`. After a targeted run, the same body of work MUST complete one full plan without `-target` and MUST confirm zero changes.
 

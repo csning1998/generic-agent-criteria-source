@@ -28,7 +28,7 @@ Official source URL is <https://docs.cloud.google.com/kubernetes-engine/docs/con
 
 2. **Direct Principal vs. Impersonation**. Workload Identity Federation for GKE MAY authorize a direct principal (`principal://`) or MAY impersonate a service account. Direct principal is the preferred form. When impersonation is required, each binding MUST be one to one. A project-wide impersonation grant is forbidden.
 
-3. **Organization Policy**. `iam.disableServiceAccountKeyCreation` MUST be enabled. An exception MUST be a named entry in `planning/decisions.md` and MUST carry an end date.
+3. **Organization Policy**. `iam.disableServiceAccountKeyCreation` MUST be enabled. An exception MUST be a named entry in `planning/decisions.md` and MUST include an end date.
 
 4. **GKE Cluster Configuration**. Autopilot versus Standard is an architecture decision. A Standard cluster MUST set the release channel, node auto-upgrade, Shielded Node, Workload Identity Federation for GKE, and private nodes. Those fields MUST NOT rely on defaults.
 
@@ -42,7 +42,7 @@ When a Workspace group is also an IAM principal, membership of that group is a p
 
 1. **Workload Identity**. EC2 MUST use an instance profile and MUST require IMDSv2 (`http_tokens = "required"`). EKS MUST use Pod Identity or IRSA. The repository MUST choose one of those two and MUST record the choice. Lambda and ECS MUST use the task role of that service. An access key MUST NOT be placed in any compute environment.
 
-2. **Role Trust Policy**. A role trust policy MUST carry a condition. An OIDC trust policy MUST match both `aud` and `sub`. `sub` MUST be limited to a concrete repository and a branch or an environment. A wildcard that covers the whole organization is forbidden.
+2. **Role Trust Policy**. A role trust policy MUST include a condition. An OIDC trust policy MUST match both `aud` and `sub`. `sub` MUST be limited to a concrete repository and a branch or an environment. A wildcard that covers the whole organization is forbidden.
 
 3. **Service Control Policy**. An SCP is organization-level upstream. Terraform in a workload account MUST NOT manage an SCP.
 
@@ -50,13 +50,13 @@ When a Workspace group is also an IAM principal, membership of that group is a p
 
 ## Section 4. Azure
 
-1. **Workload Identity**. Authentication MUST use Managed Identity or Workload Identity (OIDC federation on AKS). A service principal that holds a long-lived client secret MUST NOT be a standing identity.
+1. **Workload Identity**. Authentication MUST use Managed Identity or Workload Identity (OIDC federation on AKS). A service principal which uses a long-lived client secret MUST NOT be a standing identity.
 
 2. **Two Management Planes**. Microsoft Entra ID (`azuread` provider) and Azure resources (`azurerm` provider) are different management planes. Section 1 Item B of `ENGINEERING_PRINCIPLES.md` applies. A directory object is upstream. A resource is downstream.
 
 3. **Subscription and Management Group**. A management group and a policy assignment are upstream. Terraform inside a workload subscription MUST NOT change those objects.
 
-4. **Resource Lock and Deletion**. A resource that holds durable data MUST set a delete lock or an equivalent protection. Section 7 Item B of `ENGINEERING_PRINCIPLES.md` applies.
+4. **Resource Lock and Deletion**. A resource which stores durable data MUST set a delete lock or an equivalent protection. Section 7 Item B of `ENGINEERING_PRINCIPLES.md` applies.
 
 ## Section 5. Cross-Cloud Prohibited Actions
 

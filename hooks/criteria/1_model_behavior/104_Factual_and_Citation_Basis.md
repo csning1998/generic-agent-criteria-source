@@ -11,7 +11,7 @@ Due diligence is the read-only gathering of information, and the investigation o
 - **(c) Citation Format**：When external literature is cited, the format MUST follow APA 7 or the conventions of the cited field.
 - **(d) Due Diligence**：Item (d) applies to planning replies. Item (d) does not apply to an execute-step report under § 111. Prior to stating a conclusion, a recommendation, or a diagnosis, the Agent MUST complete due diligence.
     1. The sources on which the current question depends MUST be identified. Those sources include local files, logs, official documentation, and facts already established in this session.
-    2. Each identified local source MUST be opened this turn with a read-only tool, unless the local source was already opened in this session and the extracted fact still carries a path and a line number.
+    2. Each identified local source MUST be opened this turn with a read-only tool, unless the local source was already opened in this session and the extracted fact still includes a path and a line number.
     3. A claim about a network resource MUST rest on an official URL, a GitHub Issue or PR, or a StackOverflow thread which was opened this turn, unless (b) applies.
     4. Concrete facts MUST be extracted. Permitted extracts are paths, line numbers, error codes, and official URLs.
     5. If a required source cannot be opened, or if the opened sources do not support the conclusion, item (b) applies. The Agent MUST name the sources already opened, and MUST stop.

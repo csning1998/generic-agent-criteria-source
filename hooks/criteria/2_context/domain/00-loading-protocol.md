@@ -32,9 +32,9 @@ The column titled Sub-doc to Load names the file that the executing Agent MUST o
 
 The items below changed during 2025 and 2026 in ways that alter an operational conclusion. Before the executing Agent states a behavior for any item below, the executing Agent MUST verify that behavior against the official source named in `SOURCES.md`. Training data MUST NOT substitute for that verification.
 
-1. **Helm Major Version**. Helm 4.0.0 shipped on 2025-11-12. Server-Side Apply became the default. The flag `--atomic` was renamed `--rollback-on-failure`. The flag `--force` was renamed `--force-replace`. A post-renderer argument is now a plugin name, not an executable path. Helm 3 feature releases end on 2026-09-09. Helm 3 security patches end on 2027-02-10. Official source URL is <https://helm.sh/blog>.
+1. **Helm Major Version**. Helm 4.0.0 was released on 2025-11-12. Server-Side Apply became the default. The flag `--atomic` was renamed `--rollback-on-failure`. The flag `--force` was renamed `--force-replace`. A post-renderer argument is now a plugin name, not an executable path. Helm 3 feature releases end on 2026-09-09. Helm 3 security patches end on 2027-02-10. Official source URL is <https://helm.sh/blog>.
 
-2. **Kubernetes Version**. Kubernetes v1.36 Haru shipped on 2026-04-22. Kubernetes v1.37 is scheduled for 2026-08-26. Kubernetes v1.36 removed kube-proxy IPVS mode and the gitRepo volume plugin. User Namespaces, MutatingAdmissionPolicy, Fine-grained Kubelet API Authorization, and SELinux mount context are GA. Official source URL is <https://kubernetes.io/releases>.
+2. **Kubernetes Version**. Kubernetes v1.36 Haru was released on 2026-04-22. Kubernetes v1.37 is scheduled for 2026-08-26. Kubernetes v1.36 removed kube-proxy IPVS mode and the gitRepo volume plugin. User Namespaces, MutatingAdmissionPolicy, Fine-grained Kubelet API Authorization, and SELinux mount context are GA. Official source URL is <https://kubernetes.io/releases>.
 
 3. **Ingress-NGINX**. SIG Network and the Security Response Committee retired Ingress-NGINX on 2026-03-24. After that date there is no new release and no security patch. Official source URL is <https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/>
 
@@ -54,7 +54,7 @@ The items below changed during 2025 and 2026 in ways that alter an operational c
 
 11. **Podman**. Quadlet is the documented unit format. `podman generate systemd` is deprecated. Quadlet requires cgroup v2. Official source URL is <https://docs.podman.io>.
 
-12. **Grafana LGTM**. Grafana, Loki, and Tempo have used AGPLv3 since 2021-04. Mimir 3.0 shipped in 2025-11 and split the read path from the write path. Official source URL is <https://grafana.com>.
+12. **Grafana LGTM**. Grafana, Loki, and Tempo have used AGPLv3 since 2021-04. Mimir 3.0 was released in 2025-11 and split the read path from the write path. Official source URL is <https://grafana.com>.
 
 13. **GKE Identity**. Workload Identity Federation for GKE is one mechanism. Workload Identity Federation for external workloads is a second mechanism. The Terraform resource `google_iam_workload_identity_pool` belongs to the second mechanism and does not configure a GKE Pod identity. Official source URL is <https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity>.
 
@@ -66,4 +66,4 @@ When verification still cannot confirm a claim, the executing Agent MUST emit al
 2. The sources that the executing Agent already opened.
 3. A stop on the unverified claim. The executing Agent MUST NOT offer a substitute guess.
 
-Phrases such as `generally`, `usually`, and `in most cases` MUST NOT carry a versioned fact.
+Phrases such as `generally`, `usually`, and `in most cases` MUST NOT qualify a versioned fact.

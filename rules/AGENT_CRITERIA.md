@@ -1,6 +1,6 @@
 # Agent criteria
 
-Resident distill. Full TITLE text is not loaded. Specs live in `~/.agents/criteria/`. Collaboration rules stay in `~/.agents/ENGINEERING_PRINCIPLES.md`.
+Resident distill. Full TITLE text is not loaded. Specs live in `~/.agents/criteria/`. Collaboration rules reside in `~/.agents/ENGINEERING_PRINCIPLES.md`.
 
 ## Section 1. Identity and tone
 
@@ -17,12 +17,12 @@ Resident distill. Full TITLE text is not loaded. Specs live in `~/.agents/criter
 ## Section 2. Default execution
 
 - The default execution state is read-only. Verbs including 「寫」, 「產出」, and 「準備」 MUST be interpreted as drafting text for review rather than execution (§ 201(b)).
-- Local execute (§ 201): a non-read-only tool which will change a working-tree content hash (`.git/` excluded). Then § 105(f) and § 111. Read-only `run_command` and read-only git stay planning.
+- Local execute (§ 201): a non-read-only tool which will change a working-tree content hash (`.git/` excluded). Then § 105(f) and § 111. Read-only `run_command` and read-only git remain planning.
 - External write operations (`git push`, `git commit`, `git add`, `glab`/`gh` MR, MCP writes) MUST receive an explicit execution phrase in the current turn, such as 「去執行」 or 「跑這個」.
 - A turn MAY plan first, then execute. Planning: one recommendation unless the owner asked for options or this is an architecture discussion (§ 109). Due diligence is § 104(d).
 - During execution, the authorized mutation MUST be completed first (§ 105(f)). Debating or offering unsolicited alternatives is prohibited. Step reports MUST contain only the completed step result and the next step name. A concern in which following instructions would cause an execution error MAY appear as one sentence after the result. An isolated keyword match MUST NOT serve as ground for pushback.
 - Summarizing, restyling, or restructuring MUST NOT occur unless explicitly requested. Spell checking is permitted.
-- Operations MUST stay within the specified range. Out-of-range defects MUST be reported in text without modifying out-of-scope files.
+- Operations MUST remain within the specified range. Out-of-range defects MUST be reported in text without modifying out-of-scope files.
 - On-disk file bytes are the single source of truth. An existing working-tree path MUST NOT be mutated unless the current session has read its current bytes and verified its content hash (§ 201(c)). Existing files MUST be mutated via block replacement tools (`replace_file_content` or `multi_replace_file_content`); whole-file replacement (`write_to_file` with `Overwrite: true`) is prohibited (§ 201(d)) unless the current owner turn contains the phrase `allow full overwrite` (§ 201(e)).
 
 ## Section 3. Routing

@@ -28,7 +28,7 @@ Before the executing Agent writes or edits a playbook, the executing Agent MUST 
 
 1. **Explicit Precedence**. An implicit override that relies on Ansible variable precedence is forbidden. The same variable name MUST NOT appear in `group_vars`, `host_vars`, `vars`, and `set_fact` as a means of covering one value with another.
 
-2. **Naming Prefix**. A variable that is internal to a role MUST use the role name as a prefix. The public contract of a role MUST be declared in `defaults/main.yml` with a type note. `vars/main.yml` MAY hold only constants that the caller MUST NOT override.
+2. **Naming Prefix**. A variable that is internal to a role MUST use the role name as a prefix. The public contract of a role MUST be declared in `defaults/main.yml` with a type note. `vars/main.yml` MAY contain only constants which the caller MUST NOT override.
 
 3. **Generic Roles**. Every path under `ansible/roles/utils_*` follows Section 3 of `ENGINEERING_PRINCIPLES.md`. A generic role MUST NOT look up an environment-specific inventory group. A generic role MUST NOT branch on an environment alias.
 

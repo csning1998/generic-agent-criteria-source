@@ -32,7 +32,7 @@ Sections 2, 5, and 9 of `ENGINEERING_PRINCIPLES.md` are prerequisites for this f
 
     Official source URL is <https://grafana.com/blog/grafana-loki-tempo-relicensing-to-agplv3/>
 
-2. **Version Behavior**. Mimir 3.0 shipped in 2025-11 and split the read path from the write path. Loki 3.x added structured metadata and native OpenTelemetry support, and the Helm chart moved to a separate community repository. Before the executing Agent writes a setting, the executing Agent MUST verify the component topology and the chart source of the target version.
+2. **Version Behavior**. Mimir 3.0 was released in 2025-11 and split the read path from the write path. Loki 3.x added structured metadata and native OpenTelemetry support, and the Helm chart moved to a separate community repository. Before the executing Agent writes a setting, the executing Agent MUST verify the component topology and the chart source of the target version.
 
     Official source URL is <https://grafana.com/docs/>
 

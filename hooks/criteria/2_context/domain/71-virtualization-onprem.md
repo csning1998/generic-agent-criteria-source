@@ -28,7 +28,7 @@ Sections 1, 6, and 7 of `ENGINEERING_PRINCIPLES.md` are prerequisites for this f
 
 2. **Provider Permissions**. The service account used by the `vsphere` provider MUST be a least-privilege role. The `Administrator` role is forbidden. The grant MUST be limited to the target datacenter and folder.
 
-3. **Templates**. A virtual machine MUST be created from a template or from a Content Library item. That template MUST be produced by Packer and MUST carry a version. A long-lived template maintained by hand is forbidden.
+3. **Templates**. A virtual machine MUST be created from a template or from a Content Library item. That template MUST be produced by Packer and MUST include a version. A long-lived template maintained by hand is forbidden.
 
 4. **Anti-affinity**. A DRS anti-affinity rule MUST be declared in code. A click in the UI MUST NOT be the source of that rule. Section 9 Item A of `ENGINEERING_PRINCIPLES.md` applies.
 

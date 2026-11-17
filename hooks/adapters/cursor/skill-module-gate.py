@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 def _resolve_hooks_root() -> Path:
-    """Return the Grok hooks tree that holds engineering_principles."""
+    """Return the Grok hooks tree which contains engineering_principles."""
     home = Path.home()
     grok = home / ".grok" / "hooks"
     if (grok / "engineering_principles").is_dir():

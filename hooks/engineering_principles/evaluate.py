@@ -577,7 +577,7 @@ def find_iac_policy_write_reason(
         return (
             "99-hook-contract.md Section 3 Item A.4. Name gate: do not create "
             "a new path that still says bootstrapper. Existing leftover paths "
-            "may stay until the planned rename. "
+            "may remain until the planned rename. "
             "Do not rewrite the content to evade this rule."
         )
 

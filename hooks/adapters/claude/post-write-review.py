@@ -35,7 +35,7 @@ WRITE_TOOLS = frozenset({"Edit", "Write", "StrReplace", "TabWrite"})
 # deny a subset of cases. This pass reviews the composed file either way.
 BARE_IT_PATTERN = re.compile(r"(?:#|//).*\bit\b", re.IGNORECASE)
 # BARE_THEM_PATTERN always treats the token as a pronoun. A determiner
-# reading, permitted right before a noun, stays a separate case handled
+# reading, permitted right before a noun, remains a separate case handled
 # by the demonstrative patterns below.
 BARE_THEM_PATTERN = re.compile(r"(?:#|//).*\bthem\b", re.IGNORECASE)
 # The exception-implying adverb this pattern targets is banned outright
@@ -43,14 +43,14 @@ BARE_THEM_PATTERN = re.compile(r"(?:#|//).*\bthem\b", re.IGNORECASE)
 OTHERWISE_PATTERN = re.compile(r"(?:#|//).*\botherwise\b", re.IGNORECASE)
 COMMA_SO_PATTERN = re.compile(r"^\s*(?:#|//).*,\s*so\b", re.IGNORECASE)
 # Spaced causal connector. Non-modal shapes such as a restored path after
-# the connector match. Hyphenated forms such as "so-called" stay outside
+# the connector match. Hyphenated forms such as "so-called" remain outside
 # this pattern.
 BARE_SO_PATTERN = re.compile(
     r"(?:#|//).*(?<=\s)so(?=\s)",
     re.IGNORECASE,
 )
 # Flags a contrast clause for the 401(d) Defensive Fluff Versus Guardrail
-# Test. The judgment call about substitution risk stays with the agent
+# Test. The judgment call about substitution risk remains with the agent
 # reviewing that specific clause.
 CONTRAST_CLAUSE_PATTERN = re.compile(
     r"(?:#|//).*(?:\brather than\b|,\s*not\b)", re.IGNORECASE
@@ -128,8 +128,8 @@ SEMICOLON_PATTERN = re.compile(
     r".*;"
 )
 # 401(f) Impersonal Tone: first-person pronouns MUST NOT be used. The
-# capitalized first-person singular pronoun stays the only match this
-# pattern needs, since a loop variable never carries that capitalization.
+# capitalized first-person singular pronoun remains the only match this
+# pattern needs because a loop variable never uses the capitalization.
 FIRST_PERSON_I_PATTERN = re.compile(r"\bI\b")
 FIRST_PERSON_WE_PATTERN = re.compile(r"\b(?:we|us|our|ours)\b", re.IGNORECASE)
 # 401(f) Prohibition of Bare Negation: a finite verb MUST NOT negate an

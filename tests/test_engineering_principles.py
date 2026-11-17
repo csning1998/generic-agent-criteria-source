@@ -191,7 +191,7 @@ def test_guest_debug_and_readonly_commands(workspace: Path) -> None:
 
 
 def test_legacy_harbor_origin_name_gate(workspace: Path) -> None:
-    """New bootstrapper paths are denied. harbor-origin trees stay."""
+    """New bootstrapper paths are denied. harbor-origin trees remain allowed."""
     payload = _payload(workspace)
     planning = workspace / "planning"
     record_read(payload, str(planning / "decisions.md"))

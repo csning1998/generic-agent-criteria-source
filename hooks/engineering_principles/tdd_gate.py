@@ -529,7 +529,7 @@ def resolve_git_repo_root(path: str, workspace_root: Path) -> Path | None:
 
 
 def is_git_dirty_path(path: str, workspace_root: Path) -> bool:
-    """Return True if path holds uncommitted or untracked changes in git."""
+    """Return True if path contains uncommitted or untracked changes in git."""
     repo_root = resolve_git_repo_root(path, workspace_root)
     if repo_root is None:
         return True

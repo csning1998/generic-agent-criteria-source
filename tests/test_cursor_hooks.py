@@ -359,7 +359,7 @@ def test_apply_materializes_cursor_gate_files(tmp_path: Path) -> None:
 
 
 def test_cursor_hooks_json_is_allow_listed() -> None:
-    """hooks.json is an installer dest. settings.json stays rejected."""
+    """hooks.json is an installer dest. settings.json remains rejected."""
     validate_dest_rel(".cursor/hooks.json")
     validate_dest_rel(".cursor/hooks/gate-check.py")
     validate_dest_rel(".cursor/hooks/post-write-review.py")
@@ -1058,7 +1058,7 @@ def test_chinese_exec_phrase_does_not_authorize_cursor(
 def test_cursor_readonly_glab_allows_without_ask(
     cursor_argv, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
 ) -> None:
-    """Readonly glab queries stay allow-listed under Cursor."""
+    """Readonly glab queries remain allow-listed under Cursor."""
     scenarios = _external_write_scenarios(tmp_path, monkeypatch)
     payload = {
         "session_id": "conv-1",
@@ -1124,7 +1124,7 @@ def test_cursor_register_flags_bare_so_without_modal() -> None:
     text = (
         "# The hyphenated form is restored "
         + "so"
-        + " path segments stay covered."
+        + " path segments remain covered."
     )
     violations = post_write_review.find_register_violations(text)
     assert any("bare escape-hatch 'so'" in v for v in violations)
@@ -1135,7 +1135,7 @@ def test_cursor_register_flags_md_bare_so_no_modal() -> None:
     text = (
         "The hyphenated form is restored "
         + "so"
-        + " path segments stay covered."
+        + " path segments remain covered."
     )
     violations = post_write_review.find_register_violations(
         text, is_markdown=True
@@ -1188,7 +1188,7 @@ def test_post_write_flags_register_on_markdown_heading(
 def test_post_write_skips_markdown_frontmatter_register(
     cursor_post_write, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
 ) -> None:
-    """YAML frontmatter stays outside the markdown register scan."""
+    """YAML frontmatter remains outside the markdown register scan."""
     criteria = tmp_path / "criteria"
     references = criteria / "references"
     references.mkdir(parents=True, exist_ok=True)
@@ -1227,7 +1227,7 @@ def test_post_write_skips_markdown_frontmatter_register(
 def test_post_write_skips_markdown_fenced_code_register(
     cursor_post_write, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
 ) -> None:
-    """A fenced code sample stays outside the markdown register scan."""
+    """A fenced code sample remains outside the markdown register scan."""
     criteria = tmp_path / "criteria"
     references = criteria / "references"
     references.mkdir(parents=True, exist_ok=True)
@@ -1320,7 +1320,7 @@ def test_stop_output_followup_on_em_dash(
         json.dumps(
             {
                 "role": "assistant",
-                "message": {"content": "Done — shipped."},
+                "message": {"content": "Done — merged."},
             }
         )
         + "\n",
@@ -1350,7 +1350,7 @@ def test_stop_output_followup_on_em_dash(
 def test_stop_output_silent_when_clean(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
 ) -> None:
-    """Cursor stop stays quiet when the last assistant text is clean."""
+    """Cursor stop remains quiet when the last assistant text is clean."""
     stop = _load(
         "cursor_stop_output_scan_clean",
         "hooks/adapters/cursor/stop-output-scan.py",
@@ -1360,7 +1360,7 @@ def test_stop_output_silent_when_clean(
         json.dumps(
             {
                 "role": "assistant",
-                "message": {"content": "Done. Shipped the change."},
+                "message": {"content": "Done. Merged the change."},
             }
         )
         + "\n",

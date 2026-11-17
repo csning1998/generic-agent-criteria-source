@@ -164,7 +164,7 @@ def load_cursor_scenarios(
 
 
 def render_cursor_mdc(scenario_path: Path, scenario_id: str) -> bytes:
-    """Return thin `.mdc` bytes. L2 bodies stay in references/."""
+    """Return thin `.mdc` bytes. L2 bodies remain in references/."""
     if not scenario_id:
         raise ValueError("cursor render is missing scenario_id")
     if scenario_path.name != "languages.md":

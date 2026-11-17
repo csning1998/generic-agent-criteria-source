@@ -35,7 +35,7 @@ def test_resolve_grok_root_is_repo() -> None:
 
 
 def test_validate_dest_rejects_escape() -> None:
-    """Dest paths must stay under the allow-listed harness homes."""
+    """Dest paths must reside under the allow-listed harness homes."""
     with pytest.raises(ValueError, match="dest escapes"):
         validate_dest_rel(".agents/../.ssh/id")
     with pytest.raises(ValueError, match="protected dest"):
@@ -260,7 +260,7 @@ def test_module_has_no_subprocess() -> None:
         assert "ln -" not in text
 
 
-def test_resolve_dest_stays_under_home(tmp_path: Path) -> None:
+def test_resolve_dest_resides_under_home(tmp_path: Path) -> None:
     """Each dest resolves under the injected home."""
     for spec in SPECS:
         dest = resolve_dest(tmp_path, spec)

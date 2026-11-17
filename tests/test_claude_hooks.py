@@ -132,7 +132,7 @@ HOOK_SCRIPT_WITH_BIND_MOUNT = (
 def test_intercept_edit_write_denies_bind_mount_script_in_temp_dir(
     field: str, tmp_path, capsys
 ) -> None:
-    """A script written below the temp directory may not carry a bind mount."""
+    """A script written below the temp directory must not use a bind mount."""
     payload = {
         "session_id": "s1",
         "tool_input": {
@@ -250,7 +250,7 @@ def test_record_surfaced_scenario_creates_private_marker(
     [
         "# The pointer resolves to a value which the caller must free.",
         "# This test MUST pass on every platform.",
-        "# execution runs in which the lock is held.",
+        "# execution runs in which the lock is active.",
         "# The retry budget is non-obvious here.",
         "# leaving no dangling separator behind the join.",
         "# The known_hosts path resolves the same way across every caller.",
@@ -271,7 +271,7 @@ def test_find_register_violations_flags_bare_it() -> None:
 
 def test_find_register_violations_flags_comma_so() -> None:
     """401(f): a comma-'so' causal connector is a hard violation."""
-    text = "# The cache warms, so lookups stay fast."
+    text = "# The cache warms, so lookups remain fast."
     violations = post_write_review.find_register_violations(text)
     assert any("comma-'so'" in v for v in violations)
 
@@ -285,14 +285,14 @@ def test_find_register_violations_flags_bare_so_modal() -> None:
 
 def test_find_register_violations_flags_bare_so_without_modal() -> None:
     """401(d)/(f): spaced 'so' is banned even when no modal follows."""
-    text = "# The hyphenated form is restored so path segments stay covered."
+    text = "# The hyphenated form is restored so path segments remain covered."
     violations = post_write_review.find_register_violations(text)
     assert any("bare escape-hatch 'so'" in v for v in violations)
 
 
 def test_find_register_violations_flags_md_bare_so_no_modal() -> None:
     """Markdown prose gets the same spaced-'so' ban via the virtual prefix."""
-    text = "The hyphenated form is restored so path segments stay covered."
+    text = "The hyphenated form is restored so path segments remain covered."
     violations = post_write_review.find_register_violations(
         text, is_markdown=True
     )
@@ -303,11 +303,11 @@ def test_find_register_violations_flags_both_so_shapes_on_one_line() -> None:
     """A comma-'so' clause and a separate bare-'so' modal clause both flag.
 
     Before the fix, comma-so and bare-so lived in an if/elif pair. A
-    line carrying a comma-so clause silently swallowed a second,
+    line containing a comma-so clause silently swallowed a second,
     independent bare-so-modal clause elsewhere on the same line.
     """
     text = (
-        "# The cache warms, so lookups stay fast, and the worker "
+        "# The cache warms, so lookups remain fast, and the worker "
         "retries so it can resume."
     )
     violations = post_write_review.find_register_violations(text)
@@ -329,7 +329,7 @@ def test_main_flags_bare_it_from_on_disk_file(
     """Post reads the file on disk after Edit, not the new_string snippet alone.
 
     Regression for !16: a replacement of only the pronoun is invisible in the
-    snippet, but the on-disk comment line already carries the marker.
+    snippet, but the on-disk comment line already contains the marker.
     """
     import io
 
@@ -354,7 +354,7 @@ def test_main_flags_bare_it_from_on_disk_file(
 
 def test_find_register_violations_flags_that_relative_clause() -> None:
     """401(f) Relative Clause Formation: 'that' MUST NOT introduce a clause."""
-    text = "# The retry loop resumes that carries the last cursor forward."
+    text = "# The retry loop resumes that applies the last cursor forward."
     violations = post_write_review.find_register_violations(text)
     assert any("relative clause" in v for v in violations)
 
@@ -424,7 +424,7 @@ def test_find_register_violations_flags_sentence_initial_which() -> None:
 
 def test_find_register_violations_flags_possessive_apostrophe() -> None:
     """401(f) Prohibition of Colloquialisms: a genitive 's is colloquial."""
-    text = "# The variable's type carries the attributes the module consumes."
+    text = "# The variable's type contains the attributes the module consumes."
     violations = post_write_review.find_register_violations(text)
     assert any("genitive" in v for v in violations)
 
@@ -433,14 +433,14 @@ def test_find_register_violations_flags_which_and_that_in_one_block() -> None:
     """A comment block MUST NOT mix 'which' and 'that', even across lines."""
     text = (
         "# declares a hosts variable which\n"
-        "  # carries only the attributes that particular module consumes."
+        "  # contains only the attributes that particular module consumes."
     )
     violations = post_write_review.find_register_violations(text)
     assert any("'which' and 'that'" in v for v in violations)
 
 
 def test_find_register_violations_allows_which_alone_across_lines() -> None:
-    """A 'which' clause spanning two lines, with no 'that', stays clean."""
+    """A 'which' clause spanning two lines, with no 'that', remains clean."""
     text = (
         "# A block which the operator wrote by hand MUST survive every "
         "concurrent mutation byte for\n"
@@ -701,7 +701,7 @@ def _write_transcript(tmp_path, content: str) -> str:
 def test_require_exec_phrase_returns_silently_when_phrase_present(
     tmp_path,
 ) -> None:
-    """A transcript line carrying an EXEC_PHRASES token needs no denial."""
+    """A transcript line containing an EXEC_PHRASES token needs no denial."""
     payload = {
         "transcript_path": _write_transcript(tmp_path, "請執行 git push")
     }
@@ -1039,7 +1039,7 @@ def test_intercept_edit_write_denies_ipynb_and_leaves_no_file_on_disk(
     """notebook.md is a hard policy: deny fires before the target ever exists.
 
     A PreToolUse deny means the harness never invokes the underlying
-    Edit/Write call. The target path therefore stays absent. Moving the
+    Edit/Write call. The target path therefore remains absent. Moving the
     notebook check to PostToolUse would leave a dirty file on disk before
     any content review could run.
     """
@@ -1058,11 +1058,11 @@ def test_intercept_edit_write_denies_ipynb_and_leaves_no_file_on_disk(
 
 # PreToolUse vs PostToolUse labeling:
 # enforce_scenario_context_injection denies once and allows a retry
-# only while gate-check.py stays PreToolUse. PostToolUse lets writes land.
+# only while gate-check.py remains PreToolUse. PostToolUse lets writes land.
 
 
-def test_gate_check_deny_and_allow_stay_pretooluse(capsys) -> None:
-    """gate-check.py decisions must never carry a PostToolUse event name."""
+def test_gate_check_deny_and_allow_remain_pretooluse(capsys) -> None:
+    """gate-check.py decisions must never contain a PostToolUse event name."""
     with pytest.raises(SystemExit):
         gate_check.deny("reason")
     deny_out = json.loads(capsys.readouterr().out)
@@ -1074,8 +1074,8 @@ def test_gate_check_deny_and_allow_stay_pretooluse(capsys) -> None:
     assert allow_out["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
 
 
-def test_post_write_review_emit_stays_posttooluse(capsys) -> None:
-    """The counterpart reviewer must stay labeled PostToolUse, never Pre."""
+def test_post_write_review_emit_remains_posttooluse(capsys) -> None:
+    """The counterpart reviewer must remain labeled PostToolUse, never Pre."""
     post_write_review.emit("finding")
     out = json.loads(capsys.readouterr().out)
     assert out["hookSpecificOutput"]["hookEventName"] == "PostToolUse"
@@ -1150,7 +1150,7 @@ def test_main_flags_bare_pronoun_in_markdown_heading(
 
 
 def test_main_skips_markdown_frontmatter(tmp_path, monkeypatch) -> None:
-    """YAML frontmatter is not prose and stays outside the register scan."""
+    """YAML frontmatter is not prose and remains outside the register scan."""
     bare = "it"
     target = tmp_path / "notes.md"
     target.write_text(
@@ -1161,7 +1161,7 @@ def test_main_skips_markdown_frontmatter(tmp_path, monkeypatch) -> None:
 
 
 def test_main_skips_markdown_fenced_code(tmp_path, monkeypatch) -> None:
-    """A fenced code sample is not prose and stays outside the register scan."""
+    """A fenced code sample is not prose and skips the register scan."""
     bare = "it"
     target = tmp_path / "notes.md"
     target.write_text(
@@ -1174,8 +1174,8 @@ def test_main_skips_markdown_fenced_code(tmp_path, monkeypatch) -> None:
     assert "bare pronoun 'it'" not in out
 
 
-# Conversational output never reaches PostToolUse: a plain reply carries
-# no Edit/Write tool call for this hook to scan.
+# Conversational output never reaches PostToolUse: a plain reply lacks
+# an Edit/Write tool call for this hook to scan.
 
 
 def test_main_ignores_non_write_tool_calls(monkeypatch, capsys) -> None:

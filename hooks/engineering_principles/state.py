@@ -17,7 +17,7 @@ def is_hook_disabled() -> bool:
 
 
 def resolve_state_root() -> Path:
-    """Return the directory that holds per-session JSON state files."""
+    """Return the directory which contains per-session JSON state files."""
     return Path(
         os.environ.get(
             "ENGINEERING_PRINCIPLES_STATE_DIR",
@@ -40,7 +40,7 @@ def extract_session_id(payload: dict[str, Any]) -> str:
 
 
 def resolve_workspace_root(payload: dict[str, Any]) -> Path:
-    """Return the workspace root carried on the hook payload."""
+    """Return the workspace root attached to the hook payload."""
     workspace_paths = payload.get("workspacePaths")
     first_path = ""
     if (

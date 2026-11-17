@@ -89,7 +89,7 @@ def test_find_first_stateful_hit_baked_identifiers() -> None:
 
 
 def test_find_first_stateful_hit_empty_tables() -> None:
-    """Empty mapping objects and placeholder groups stay in a module."""
+    """Empty mapping objects and placeholder groups remain in a module."""
     text = (
         '{"group": "group/path", "tables": {}, '
         '"type_from_conv": {"<key>": "<label>"}, '
@@ -99,7 +99,7 @@ def test_find_first_stateful_hit_empty_tables() -> None:
 
 
 def test_find_first_stateful_hit_placeholder_tables() -> None:
-    """Placeholder mapping keys stay clean after JSON decode."""
+    """Placeholder mapping keys remain clean after JSON decode."""
     text = (
         '{"type_from_conv": {"<key>": "<label>"}, '
         '"allowlist": ["<label>"], '
@@ -201,7 +201,7 @@ def test_find_first_stateful_hit_checked_in_modules() -> None:
 
 
 def test_find_module_stateless_reason_non_module_path() -> None:
-    """Layer files may hold workspace identifiers."""
+    """Layer files may contain workspace identifiers."""
     reason = find_module_stateless_reason(
         "skills/skill-layer-apply-gitlab-mr-labels/SKILL.md",
         _UUID,

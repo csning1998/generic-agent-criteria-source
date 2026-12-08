@@ -110,6 +110,9 @@ def load_state(payload: dict[str, Any]) -> dict[str, Any]:
         return derive_empty_state(payload)
     merged = derive_empty_state(payload)
     merged.update(data)
+    if merged.get("tdd_stage") == "premature_green":
+        merged["tdd_stage"] = "idle"
+        merged["tdd_modified_tests"] = []
     if not isinstance(merged.get("read_paths"), list):
         merged["read_paths"] = []
     if not isinstance(merged.get("read_hashes"), dict):

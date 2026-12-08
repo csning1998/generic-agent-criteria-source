@@ -103,7 +103,7 @@ WRITE_CMD_RE = re.compile(
     r"(?:^|[;&|])\s*(?:cat|printf|echo)\s.*>)"
 )
 LEAVE_GENERIC_RE = re.compile(
-    r"(leave\s+generic\s+module|authorized\s+to\s+edit\s+generic)",
+    r"\ballow\s+generic\s+module\b",
     re.I,
 )
 LEAVE_GUEST_SQL_RE = re.compile(
@@ -115,7 +115,9 @@ ALLOW_FULL_OVERWRITE_RE = re.compile(
     re.I,
 )
 GREEN_AUTH_RE = re.compile(
-    r"(可以轉綠|轉綠|進入綠燈|執行綠燈|authorize green|proceed to green)",
+    r"(可以轉綠|轉綠|請轉綠燈|進入綠燈|執行綠燈|授權轉綠|"
+    r"(?:進入|執行|授權進入)\s*green(?:\s*(?:步驟|階段))?|"
+    r"轉\s*green|authorize green|proceed to green)",
     re.I,
 )
 QUOTED_SPAN_RE = re.compile(
@@ -133,11 +135,15 @@ GREEN_QUESTION_RE = re.compile(
     re.I,
 )
 TEST_RUNNER_CMD_RE = re.compile(
-    r"\b(py\.?test|(?:bun(?:\s+run)?|npm|go)\s+test|npx\s+(?:vitest|jest))\b"
+    r"\b(py\.?test|(?:bun(?:\s+run)?|npm|go)\s+test|"
+    r"terraform(?:\s+-chdir=\S+)?\s+test|npx\s+(?:vitest|jest))\b"
 )
 LINTER_CMD_RE = re.compile(
-    r"\b(ruff\s+(?:check|format)|eslint|tsc|ng\s+lint|golangci-lint|"
-    r"bun\s+run\s+(?:lint|check|build))\b"
+    r"\b(ruff\s+(?:check|format)|pyright|mypy|flake8|"
+    r"eslint|tsc|biome\s+(?:check|lint)|ng\s+lint|"
+    r"golangci-lint|go\s+vet|gofmt|goimports|staticcheck|"
+    r"terraform(?:\s+-chdir=\S+)?\s+(?:fmt|validate)|"
+    r"(?:bun|npm)\s+run\s+(?:lint|check|build|typecheck))\b"
 )
 COMPOSITE_VERIFY_CMD_RE = re.compile(r"(?:^|[;&|/\s])pytest\.sh\b")
 STOP_BYPASS_TERMINATION_REASONS = frozenset(
@@ -160,6 +166,7 @@ TDD_TEST_GLOBS = (
     "*.test.tsx",
     "*.spec.ts",
     "*.spec.tsx",
+    "*.tftest.hcl",
 )
 BOOTSTRAPPER_NAME_RE = re.compile(r"bootstrapper", re.I)
 ARCHITECTURE_STEM_RE = re.compile(r"^architecture_(.+)$")

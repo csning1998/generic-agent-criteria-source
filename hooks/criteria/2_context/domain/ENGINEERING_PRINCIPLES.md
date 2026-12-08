@@ -142,7 +142,7 @@ The complete contract is `99-hook-contract.md` in this directory. The summary be
 
 When the current session will mutate `terraform/`, `ansible/`, `packer/`, or `planning/` under a repository whose name appears in `planning/architecture_<repo>*.md`, the executing Agent MUST first open `planning/decisions.md` and at least one matching `planning/architecture*.md` with the read-file tool. After those reads, the executing Agent MUST write the move check, the name check, the DAG check, and the in-scope check. A repository whose name does not appear in those architecture file names is outside this gate.
 
-A mutation of `terraform/modules/` or `ansible/roles/utils_*` requires the owner phrase `leave generic module` in a prompt of the current session. After that phrase, the PreToolUse hook still denies a new environment alias, a tautological `vault = vault` map, and a product name inside the generic module.
+A mutation of `terraform/modules/` or `ansible/roles/utils_*` requires the owner phrase `allow generic module` in a prompt of the current session. After that phrase, the PreToolUse hook still denies a new environment alias, a tautological `vault = vault` map, and a product name inside the generic module.
 
 A write to a `skill-module-*` path that bakes a collection UUID, an owner home path, the owner login, or a mapping table is denied. After that write, the Stop hook blocks the turn until the file is stateless.
 
@@ -152,19 +152,19 @@ The owner disables the hook by setting `ENGINEERING_PRINCIPLES_HOOK=0`.
 
 ## Routing Table (Summary)
 
-| Work Touches                                              | Load                                   |
-| --------------------------------------------------------- | -------------------------------------- |
-| `terraform/`, `.tf`, `.tfvars`, state, provider           | `50-terraform.md`                      |
-| `ansible/`, playbook, role, inventory                     | `51-ansible.md`                        |
-| `packer/`, `vagrant/`, image building                     | `52-packer-vagrant.md`                 |
-| Kubernetes manifest, Helm chart, kubeadm, MicroK8s, Talos | `60-kubernetes-and-helm.md`            |
-| Podman, Docker, OCI, SELinux, Containerfile               | `61-container-runtime-and-selinux.md`  |
-| Istio, Linkerd, Consul Connect, Gateway API               | `62-service-mesh-and-network.md`       |
-| Vault, Consul ACL, Keycloak, OIDC, WIF, PKI               | `40-identity-and-secrets.md`           |
-| GCP, GWS, GKE, AWS, Azure                                 | `70-cloud-providers.md`                |
-| Libvirt, QEMU-KVM, vSphere, Nutanix                       | `71-virtualization-onprem.md`          |
-| etcd, Patroni, Redis Sentinel, MinIO, Consul server       | `80-stateful-and-quorum.md`            |
-| Argo CD, Flux, LGTM, Prometheus, OpenTelemetry            | `90-gitops-and-observability.md`       |
+| Work Touches                                              | Load                                  |
+| --------------------------------------------------------- | ------------------------------------- |
+| `terraform/`, `.tf`, `.tfvars`, state, provider           | `50-terraform.md`                     |
+| `ansible/`, playbook, role, inventory                     | `51-ansible.md`                       |
+| `packer/`, `vagrant/`, image building                     | `52-packer-vagrant.md`                |
+| Kubernetes manifest, Helm chart, kubeadm, MicroK8s, Talos | `60-kubernetes-and-helm.md`           |
+| Podman, Docker, OCI, SELinux, Containerfile               | `61-container-runtime-and-selinux.md` |
+| Istio, Linkerd, Consul Connect, Gateway API               | `62-service-mesh-and-network.md`      |
+| Vault, Consul ACL, Keycloak, OIDC, WIF, PKI               | `40-identity-and-secrets.md`          |
+| GCP, GWS, GKE, AWS, Azure                                 | `70-cloud-providers.md`               |
+| Libvirt, QEMU-KVM, vSphere, Nutanix                       | `71-virtualization-onprem.md`         |
+| etcd, Patroni, Redis Sentinel, MinIO, Consul server       | `80-stateful-and-quorum.md`           |
+| Argo CD, Flux, LGTM, Prometheus, OpenTelemetry            | `90-gitops-and-observability.md`      |
 
 The column titled Load names the file that the executing Agent MUST open. The PreToolUse hook does not open those files.
 

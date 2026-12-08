@@ -51,3 +51,10 @@ Before the executing Agent writes or edits a playbook, the executing Agent MUST 
 1. **Vault File Precedence**. A secret MUST use a file-level ansible-vault. An inline vault string is forbidden. Under templating after 2.19, an inline vault variable and a file vault variable do not behave the same on a re-render path.
 
 2. **no_log**. A task that handles a secret MUST set `no_log: true`. The executing Agent MUST also confirm that an error from that task does not write the secret into the journal.
+
+## Section 7. Role Structure and Playbook Conventions
+
+1. **Task Dispatch Index**. `tasks/main.yaml` MUST serve as a dispatch index exclusively. Precondition and contract checks MUST reside in `tasks/pre-contract-validate.yaml` as `Section 0`. Operational stages MUST split into uppercase-lettered files (`A-*.yaml`, `B-*.yaml`, and subsequent stages) with task names prefixed by stage and step identifiers (for example, `A1a.`).
+2. **Playbook Naming and Composition**. A standalone playbook name MUST use the format `Play [<Scope>]: <Action>`. An aggregating playbook name MUST use the format `Import [<Scope>]: <Action>`. An aggregating playbook MUST import only idempotent playbooks with stage tags.
+3. **Contract and Command Form**. Every public role variable MUST be declared in both `defaults/main.yaml` and `meta/argument_specs.yaml`. An `ansible.builtin.command` task MUST pass arguments through `argv:` rather than a free-form command string.
+4. **Post-Convergence Verification**. Every converging role MUST include a dedicated final verification stage that queries live effective state and asserts compliance. Write-dependent assertions MUST guard with `when: not ansible_check_mode`. Optional desktop or package-dependent checks MUST verify binary availability with `ansible.builtin.stat` prior to invocation.

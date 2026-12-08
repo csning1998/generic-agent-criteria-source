@@ -10,7 +10,7 @@ Modifying files prior to inspection introduces unadjudicated naming conventions 
 
 ## Section 2. Shared Modules Remain Generic
 
-Shared modules (`terraform/modules/`, `ansible/roles/utils_*`) MUST declare only resource structures. Environment aliases and product identifiers MUST be passed in by callers. Modifying a shared module is prohibited unless the prompt contains the explicit execution phrase `leave generic module`.
+Shared modules (`terraform/modules/`, `ansible/roles/utils_*`) MUST declare only resource structures. Environment aliases and product identifiers MUST be passed in by callers. Modifying a shared module is prohibited unless the prompt contains the explicit execution phrase `allow generic module`.
 
 Modifying a shared module for a single caller spreads business logic across all consuming callers.
 
@@ -42,4 +42,4 @@ On-disk file content is the single source of truth for repository state. Before 
 
 Synthesizing whole-file content from conversation memory clobbers manual user edits and introduces silent working-tree drift.
 
-The PreToolUse hook blocks only statically verifiable actions defined in Section 1 through Section 4 and Section 7. Modifying shared modules requires the phrase `leave generic module` in the prompt. Disabling the hook requires setting `ENGINEERING_PRINCIPLES_HOOK=0`.
+The PreToolUse hook blocks only statically verifiable actions defined in Section 1 through Section 4 and Section 7. Modifying shared modules requires the phrase `allow generic module` in the prompt. Disabling the hook requires setting `ENGINEERING_PRINCIPLES_HOOK=0`.

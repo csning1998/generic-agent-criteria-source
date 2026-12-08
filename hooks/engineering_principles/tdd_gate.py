@@ -418,6 +418,35 @@ def is_non_behavioral_tool_edit(
     return all(is_non_behavioral_edit(path, b, a) for b, a in pairs)
 
 
+def _is_behavioral_ast_node(node: ast.AST) -> bool:
+    """Return True if an AST node represents control flow or logic."""
+    if isinstance(
+        node,
+        (ast.If, ast.IfExp, ast.For, ast.AsyncFor, ast.While, ast.Match),
+    ):
+        return True
+    if isinstance(node, ast.Return) and node.value is not None:
+        return True
+    return isinstance(node, ast.Assign) and isinstance(
+        node.value, (ast.BinOp, ast.Call)
+    )
+
+
+def _extract_scaffolding_probe_tokens(clean: str, is_c_style: bool) -> str:
+    """Strip comments and string literals for unparseable text fragments."""
+    if is_c_style or "//" in clean or "/*" in clean:
+        return _extract_c_style_code_tokens(clean, keep_strings=False)
+    return _extract_comment_stripped_tokens(
+        clean,
+        find_comment=_find_hash_comment_end,
+        quotes=frozenset({'"', "'"}),
+        extract_string=lambda t, i, q: (
+            '""',
+            _find_python_string_end(t, i, q),
+        ),
+    )
+
+
 def is_scaffolding_only_text(text: str, *, path: str = "") -> bool:
     """Return True if text only contains stubs or type declarations."""
     clean = text.strip()
@@ -428,45 +457,15 @@ def is_scaffolding_only_text(text: str, *, path: str = "") -> bool:
     if not is_c_style:
         try:
             tree = ast.parse(textwrap.dedent(clean))
-            for node in ast.walk(tree):
-                if isinstance(
-                    node,
-                    (
-                        ast.If,
-                        ast.IfExp,
-                        ast.For,
-                        ast.AsyncFor,
-                        ast.While,
-                        ast.Match,
-                    ),
-                ):
-                    return False
-                if isinstance(node, ast.Return) and node.value is not None:
-                    return False
-                if isinstance(node, ast.Assign) and isinstance(
-                    node.value, (ast.BinOp, ast.Call)
-                ):
-                    return False
-            return True
+            return not any(
+                _is_behavioral_ast_node(node) for node in ast.walk(tree)
+            )
         except SyntaxError:
             pass
-    if is_c_style or ("//" in clean or "/*" in clean):
-        stripped = _extract_c_style_code_tokens(clean, keep_strings=False)
-    else:
-        stripped = _extract_comment_stripped_tokens(
-            clean,
-            find_comment=_find_hash_comment_end,
-            quotes=frozenset({'"', "'"}),
-            extract_string=lambda t, i, q: (
-                '""',
-                _find_python_string_end(t, i, q),
-            ),
-        )
+    stripped = _extract_scaffolding_probe_tokens(clean, is_c_style)
     if re.search(r"\b(if|elif|while|for|match|case|switch)\b", stripped):
         return False
-    if re.search(r"\breturn\s+[^\n#]+", stripped):
-        return False
-    return True
+    return not re.search(r"\breturn\s+[^\n#]+", stripped)
 
 
 def is_affirmative_green_authorization(prompt: str) -> bool:

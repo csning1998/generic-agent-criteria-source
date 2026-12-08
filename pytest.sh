@@ -35,7 +35,7 @@ if ! curl -fsS --max-time 5 "${sonar_host_url}/api/system/status" 2>/dev/null | 
     echo "skipped: SonarQube at ${sonar_host_url} is not UP" >&2
 # The analysis MUST be skipped on uncommitted sources, since a file without git blame counts entirely as new code.
 elif [[ -n "$(git status --porcelain -- hooks skills tests terraform)" ]]; then
-    echo "skipped: hooks, skills, tests, or terraform holds uncommitted changes, commit them before the SonarQube analysis" >&2
+    echo "skipped: hooks, skills, tests, or terraform contains uncommitted changes, commit them before the SonarQube analysis" >&2
 else
     # Token resolution MUST isolate proxy environment evaluation to prevent variable leaks and capture execution failures.
     if [[ -z "${SONAR_TOKEN:-}" ]]; then
@@ -51,7 +51,7 @@ else
     fi
 
     # Ingesting sources via podman cp assigns container SELinux labels without host bind mounts.
-    # Exit traps purge stored container state holding SONAR_TOKEN.
+    # Exit traps purge stored container state containing SONAR_TOKEN.
     scanner=""
     remove_scanner() { if [ -n "${scanner}" ]; then podman rm -f "${scanner}" >/dev/null 2>&1 || true; scanner=""; fi; }
     trap 'rm -f "$coverage_rc"; remove_scanner' EXIT

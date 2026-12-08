@@ -8,6 +8,7 @@ enforce: [skill, gate_once]
 skill: mr-template
 load:
     - 2_context/204_Scenario-Specific_Compliance_Requirements.md
+    - 3_register/302_Vocabulary_Prohibitions.md
     - 3_register/304_Comment_Standards.md
     - 3_register/305_Style_and_Markings.md
     - 4_L2-trigger/markdown.md

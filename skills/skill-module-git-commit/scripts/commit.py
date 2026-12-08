@@ -72,7 +72,7 @@ def git_toplevel(repo: Path) -> Path | None:
 
 
 def path_is_inside_repo(repo: Path, path: str) -> bool:
-    """Return True when path stays under the resolved repo root."""
+    """Return True when path resides under the resolved repo root."""
     resolved = (repo / path).resolve()
     root = repo.resolve()
     return root in resolved.parents or resolved == root

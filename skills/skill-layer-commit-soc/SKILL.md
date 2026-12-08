@@ -30,7 +30,7 @@ Read `~/.grok/skills/modules/shared/write-gate.md`.
 1. Read `git status` and `git diff --stat` in the work tree.
 2. Group paths so each commit is one concern. Do not mix packaging, hook code, tests, CI, and docs in one commit.
 3. Fill one header per batch. Format is `type(scope): description`. Total character count is less than 100. No body. Types follow `@commitlint/config-conventional`. Match existing headers in the repo log.
-4. Set `execute` to true only when all of the following hold.
+4. Set `execute` to true only when all of the following conditions are true.
     1. The owner asked to commit in this turn.
     2. `git rev-parse --show-toplevel` is `$HOME/.grok`, or `origin` contains `generic-agent-criteria-source`.
 5. Otherwise set `execute` to false.

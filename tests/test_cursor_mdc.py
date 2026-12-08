@@ -95,7 +95,7 @@ def test_language_scenarios_declare_cursor_globs() -> None:
 
 
 def test_prompt_scenarios_do_not_declare_cursor() -> None:
-    """Prompt-semantic scenarios stay off the Cursor glob surface."""
+    """Prompt-semantic scenarios are excluded from the Cursor glob surface."""
     for name in (
         "reply.md",
         "commit.md",

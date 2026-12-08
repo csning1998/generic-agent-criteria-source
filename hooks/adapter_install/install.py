@@ -424,7 +424,7 @@ def render_expected_payload(
 
 
 def is_directory_trees_identical(left: Path, right: Path) -> bool:
-    """Return True when both paths exist and hold the same file bytes."""
+    """Return True when both paths exist and contain the same file bytes."""
     if left.is_file() and right.is_file():
         return _load_file_bytes(left) == _load_file_bytes(right)
     if not left.is_dir() or not right.is_dir():

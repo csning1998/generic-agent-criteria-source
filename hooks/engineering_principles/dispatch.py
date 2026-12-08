@@ -182,7 +182,6 @@ def find_ask_question_deny_reason(payload: dict[str, Any]) -> str | None:
     if stage not in {
         "red_pending_verification",
         "red_verified",
-        "premature_green",
     }:
         return None
     combined = "\n".join(_extract_nested_texts(extract_tool_input(payload)))
@@ -237,11 +236,11 @@ def intercept_pre_tool_use(payload: dict[str, Any]) -> int:
         return deny(module_reason, exit_code=exit_code)
 
     text = extract_new_text(tool_input_data)
-    tdd_reason = find_tdd_write_deny_reason(payload, path, text)
+    before = load_old_text(tool_input_data, path)
+    tdd_reason = find_tdd_write_deny_reason(payload, path, text, before=before)
     if tdd_reason:
         return deny(tdd_reason, exit_code=exit_code)
 
-    before = load_old_text(tool_input_data, path)
     reason = find_write_deny_reason(
         payload, path, text, command_text, before=before
     )

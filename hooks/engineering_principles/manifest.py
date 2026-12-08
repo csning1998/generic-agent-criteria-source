@@ -59,7 +59,7 @@ def _require_relative(value: object, field: str) -> str:
         raise ManifestError(f"{field} must be a non-empty string")
     pure = PurePosixPath(value)
     if pure.is_absolute() or ".." in pure.parts:
-        raise ManifestError(f"{field} must stay inside the workspace: {value}")
+        raise ManifestError(f"{field} must reside in the workspace: {value}")
     return value
 
 

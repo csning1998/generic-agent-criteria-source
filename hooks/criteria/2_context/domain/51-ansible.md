@@ -28,7 +28,7 @@ Before the executing Agent writes or edits a playbook, the executing Agent MUST 
 
 1. **Explicit Precedence**. An implicit override that relies on Ansible variable precedence is forbidden. The same variable name MUST NOT appear in `group_vars`, `host_vars`, `vars`, and `set_fact` as a means of covering one value with another.
 
-2. **Naming Prefix**. A variable that is internal to a role MUST use the role name as a prefix. The public contract of a role MUST be declared in `defaults/main.yml` with a type note. `vars/main.yml` MAY hold only constants that the caller MUST NOT override.
+2. **Naming Prefix**. A variable that is internal to a role MUST use the role name as a prefix. The public contract of a role MUST be declared in `defaults/main.yaml` with a type note. `vars/main.yaml` MAY contain only constants which the caller MUST NOT override.
 
 3. **Generic Roles**. Every path under `ansible/roles/utils_*` follows Section 3 of `ENGINEERING_PRINCIPLES.md`. A generic role MUST NOT look up an environment-specific inventory group. A generic role MUST NOT branch on an environment alias.
 
@@ -44,10 +44,17 @@ Before the executing Agent writes or edits a playbook, the executing Agent MUST 
 
 2. **Convergence Verification**. CI MUST run the play twice. The second run MUST report zero changed tasks. A task that reports changed on the second run is a defect.
 
-3. **Serialization**. A change to a quorum component (see `80-stateful-and-quorum.md`) MUST set `serial: 1` or a stricter value, and MUST set `max_fail_percentage: 0`.
+3. **Serialization**. A change to a quorum component (refer to `80-stateful-and-quorum.md`) MUST set `serial: 1` or a stricter value, and MUST set `max_fail_percentage: 0`.
 
 ## Section 6. Sensitive Values
 
 1. **Vault File Precedence**. A secret MUST use a file-level ansible-vault. An inline vault string is forbidden. Under templating after 2.19, an inline vault variable and a file vault variable do not behave the same on a re-render path.
 
 2. **no_log**. A task that handles a secret MUST set `no_log: true`. The executing Agent MUST also confirm that an error from that task does not write the secret into the journal.
+
+## Section 7. Role Structure and Playbook Conventions
+
+1. **Task Dispatch Index**. `tasks/main.yaml` MUST serve as a dispatch index exclusively. Precondition and contract checks MUST reside in `tasks/pre-contract-validate.yaml` as `Section 0`. Operational stages MUST split into uppercase-lettered files (`A-*.yaml`, `B-*.yaml`, and subsequent stages) with task names prefixed by stage and step identifiers (for example, `A1a.`).
+2. **Playbook Naming and Composition**. A standalone playbook name MUST use the format `Play [<Scope>]: <Action>`. An aggregating playbook name MUST use the format `Import [<Scope>]: <Action>`. An aggregating playbook MUST import only idempotent playbooks with stage tags.
+3. **Contract and Command Form**. Every public role variable MUST be declared in both `defaults/main.yaml` and `meta/argument_specs.yaml`. An `ansible.builtin.command` task MUST pass arguments through `argv:` rather than a free-form command string.
+4. **Post-Convergence Verification**. Every converging role MUST include a dedicated final verification stage that queries live effective state and asserts compliance. Write-dependent assertions MUST guard with `when: not ansible_check_mode`. Optional desktop or package-dependent checks MUST verify binary availability with `ansible.builtin.stat` prior to invocation.

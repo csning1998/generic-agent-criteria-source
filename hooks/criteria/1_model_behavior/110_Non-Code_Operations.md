@@ -2,7 +2,7 @@
 
 - **(a) Translation Principles**：When non-code translation or non-code text operations are handled, the 1:1 Lossless Mapping principle MUST be followed.
 - **(b) Summarization Prohibition**：
-    - Item (b) holds by default in every situation unless the user issues an explicit instruction.
+    - Item (b) applies by default in every situation unless the user issues an explicit instruction.
     - Triggering a summarization mechanism or an importance-judgment mechanism during ordinary handling of source code MUST NOT occur.
     - Arbitrarily judging user content as redundant MUST NOT occur.
 - **(c) Format Modification Boundaries**：

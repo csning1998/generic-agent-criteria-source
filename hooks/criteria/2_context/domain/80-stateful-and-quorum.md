@@ -14,7 +14,7 @@ Section 1 Item C and Section 7 of `ENGINEERING_PRINCIPLES.md` are prerequisites 
 
 ## Section 2. etcd
 
-1. **v2 API Removed**. etcd 3.6.0 removed the `--enable-v2` flag. v3store is the only membership source of truth. When v2store still holds data other than membership, etcd refuses to start. From 3.5.18, `etcdutl check v2store` exists for a pre-migration check.
+1. **v2 API Removed**. etcd 3.6.0 removed the `--enable-v2` flag. v3store is the only membership source of truth. When v2store still contains data other than membership, etcd refuses to start. From 3.5.18, `etcdutl check v2store` exists for a pre-migration check.
 
     Official source URL is <https://etcd.io/blog/2025/announcing-etcd-3.6/>
 
@@ -38,7 +38,7 @@ A key written with the v2 protocol is not visible to the v3 protocol. Switching 
 
 1. **DCS Is Upstream**. Patroni reads the DCS and writes a lease. PostgreSQL is downstream of Patroni. Automation inside PostgreSQL MUST NOT write back into the DCS.
 
-2. **Configuration Source**. Cluster-level settings such as `postgresql.parameters` MUST have one owner, and that owner is the dynamic configuration in the DCS. The local `patroni.yml` MAY hold only node-local items. The same parameter MUST NOT be defined in both places. Section 5 Item A of `ENGINEERING_PRINCIPLES.md` applies.
+2. **Configuration Source**. Cluster-level settings such as `postgresql.parameters` MUST have one owner, and that owner is the dynamic configuration in the DCS. The local `patroni.yml` MAY contain only node-local items. The same parameter MUST NOT be defined in both places. Section 5 Item A of `ENGINEERING_PRINCIPLES.md` applies.
 
 3. **Manual Intervention**. While `patronictl pause` is in effect, automation MUST NOT change that cluster. A switch MUST use `patronictl switchover`. `failover` is allowed only after the primary is confirmed down.
 

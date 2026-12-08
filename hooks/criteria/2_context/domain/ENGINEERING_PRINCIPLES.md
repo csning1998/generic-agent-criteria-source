@@ -22,7 +22,7 @@ The SessionStart hook MUST NOT inject any file from this directory. The UserProm
 
 ### Item B. Timeliness Statement
 
-Every version number, default, and deprecation claim in this directory carries a verification date. The baseline date is 2026-08-18.
+Every version number, default, and deprecation claim in this directory includes a verification date. The baseline date is 2026-08-18.
 
 Before the executing Agent states a versioned behavior, a CLI flag, an API version, a default, or a license term, the executing Agent MUST verify that claim against the current official document or the current release notes. Training data MUST NOT substitute for that verification. Context from an earlier session MUST NOT substitute for that verification.
 
@@ -38,7 +38,7 @@ Items that changed in 2025 and 2026, and that training data commonly misstates, 
 
 A secret MUST share the lifecycle tier of the storage that the secret decrypts. A secret that decrypts durable data MUST NOT live in an ephemeral layer.
 
-A layer is ephemeral when a rebuild of that layer does not require a data-migration procedure. An ephemeral layer MUST NOT hold the only material that decrypts durable data.
+A layer is ephemeral when a rebuild of that layer does not require a data-migration procedure. An ephemeral layer MUST NOT store the only material which decrypts durable data.
 
 1. **Unidirectional DAG Consumption**. Dependencies MUST form a directed acyclic graph. A downstream layer MAY read an upstream output. An upstream layer MUST NOT write into a downstream layer. A layer MUST NOT assume that a peer that has not yet applied is already ready.
 
@@ -90,7 +90,7 @@ A retry that misses any of those four conditions violates Item C.
 ## Section 4. Interface Contracts over Hardcoded Scalars
 
 1. **Object-based Interface**. A cross-layer input or output MUST be a structured object (a map or an object type). A scalar variable that names one service is forbidden. Adding a field MUST remain backward compatible.
-2. **Semantic Consistency**. Global names and keys MUST match the names recorded in the architecture decisions. A leftover historical name is forbidden. A tautological binding that carries no meaning is forbidden.
+2. **Semantic Consistency**. Global names and keys MUST match the names recorded in the architecture decisions. A leftover historical name is forbidden. A tautological binding without meaning is forbidden.
 3. **Explicit Type Constraints**. An input MUST declare a complete type. The type `any` is forbidden. An optional field MUST be marked optional and MUST state what the field means. An implicit default that applies when the caller omits the field is forbidden.
 
 ---
@@ -125,7 +125,7 @@ A retry that misses any of those four conditions violates Item C.
 
 1. **Long-lived Credential Prohibition**. A long-lived static credential MUST NOT live in code, in an image, or in a CI variable. Cross-system authentication MUST use a short-lived credential and a federated identity (OIDC, Workload Identity Federation, or a Kubernetes ServiceAccount token).
 2. **Identity Bound to Workload**. A principal MUST bind to the smallest workload unit. A principal MUST NOT bind to a node. Two applications MUST NOT share one principal.
-3. **Issuer and Consumer Separation**. The issuer (Vault, Keycloak, or cloud IAM) and the consumer MUST sit in different trust tiers. A consumer MUST NOT hold a grant that lets that consumer raise its own privilege.
+3. **Issuer and Consumer Separation**. The issuer (Vault, Keycloak, or cloud IAM) and the consumer MUST sit in different trust tiers. A consumer MUST NOT receive a grant which lets the consumer raise its own privilege.
 
 ---
 
@@ -142,7 +142,7 @@ The complete contract is `99-hook-contract.md` in this directory. The summary be
 
 When the current session will mutate `terraform/`, `ansible/`, `packer/`, or `planning/` under a repository whose name appears in `planning/architecture_<repo>*.md`, the executing Agent MUST first open `planning/decisions.md` and at least one matching `planning/architecture*.md` with the read-file tool. After those reads, the executing Agent MUST write the move check, the name check, the DAG check, and the in-scope check. A repository whose name does not appear in those architecture file names is outside this gate.
 
-A mutation of `terraform/modules/` or `ansible/roles/utils_*` requires the owner phrase `leave generic module` in a prompt of the current session. After that phrase, the PreToolUse hook still denies a new environment alias, a tautological `vault = vault` map, and a product name inside the generic module.
+A mutation of `terraform/modules/` or `ansible/roles/utils_*` requires the owner phrase `allow generic module` in a prompt of the current session. After that phrase, the PreToolUse hook still denies a new environment alias, a tautological `vault = vault` map, and a product name inside the generic module.
 
 A write to a `skill-module-*` path that bakes a collection UUID, an owner home path, the owner login, or a mapping table is denied. After that write, the Stop hook blocks the turn until the file is stateless.
 
@@ -152,22 +152,22 @@ The owner disables the hook by setting `ENGINEERING_PRINCIPLES_HOOK=0`.
 
 ## Routing Table (Summary)
 
-| Work Touches                                              | Load                                   |
-| --------------------------------------------------------- | -------------------------------------- |
-| `terraform/`, `.tf`, `.tfvars`, state, provider           | `50-terraform.md`                      |
-| `ansible/`, playbook, role, inventory                     | `51-ansible.md`                        |
-| `packer/`, `vagrant/`, image building                     | `52-packer-vagrant.md`                 |
-| Kubernetes manifest, Helm chart, kubeadm, MicroK8s, Talos | `60-kubernetes-and-helm.md`            |
-| Podman, Docker, OCI, SELinux, Containerfile               | `61-container-runtime-and-selinux.md`  |
-| Istio, Linkerd, Consul Connect, Gateway API               | `62-service-mesh-and-network.md`       |
-| Vault, Consul ACL, Keycloak, OIDC, WIF, PKI               | `40-identity-and-secrets.md`           |
-| GCP, GWS, GKE, AWS, Azure                                 | `70-cloud-providers.md`                |
-| Libvirt, QEMU-KVM, vSphere, Nutanix                       | `71-virtualization-onprem.md`          |
-| etcd, Patroni, Redis Sentinel, MinIO, Consul server       | `80-stateful-and-quorum.md`            |
-| Argo CD, Flux, LGTM, Prometheus, OpenTelemetry            | `90-gitops-and-observability.md`       |
+| Work Touches                                              | Load                                  |
+| --------------------------------------------------------- | ------------------------------------- |
+| `terraform/`, `.tf`, `.tfvars`, state, provider           | `50-terraform.md`                     |
+| `ansible/`, playbook, role, inventory                     | `51-ansible.md`                       |
+| `packer/`, `vagrant/`, image building                     | `52-packer-vagrant.md`                |
+| Kubernetes manifest, Helm chart, kubeadm, MicroK8s, Talos | `60-kubernetes-and-helm.md`           |
+| Podman, Docker, OCI, SELinux, Containerfile               | `61-container-runtime-and-selinux.md` |
+| Istio, Linkerd, Consul Connect, Gateway API               | `62-service-mesh-and-network.md`      |
+| Vault, Consul ACL, Keycloak, OIDC, WIF, PKI               | `40-identity-and-secrets.md`          |
+| GCP, GWS, GKE, AWS, Azure                                 | `70-cloud-providers.md`               |
+| Libvirt, QEMU-KVM, vSphere, Nutanix                       | `71-virtualization-onprem.md`         |
+| etcd, Patroni, Redis Sentinel, MinIO, Consul server       | `80-stateful-and-quorum.md`           |
+| Argo CD, Flux, LGTM, Prometheus, OpenTelemetry            | `90-gitops-and-observability.md`      |
 
 The column titled Load names the file that the executing Agent MUST open. The PreToolUse hook does not open those files.
 
 The full routing table and the high-volatility list live in `00-loading-protocol.md` in this directory.
 
-The citation list lives in `SOURCES.md` in this directory.
+The citation list resides in `SOURCES.md` in this directory.

@@ -18,7 +18,7 @@ Every layer and every module uses these sections:
 
 A later layer consumes a named artifact. The later layer does not reopen an upstream module to recompute a field.
 
-If the Notion API changes, only `skill-module-notion-page` and `skill-module-notion-query` change. yt-dlp and Buzz modules stay untouched.
+If the Notion API changes, only `skill-module-notion-page` and `skill-module-notion-query` change. yt-dlp and Buzz modules remain untouched.
 
 ## Section 2. Naming
 
@@ -87,7 +87,7 @@ An external census layer is a catalog socket.
 - Modules: `skill-module-inspect-gitlab-mrs`
 - Artifacts: `ArchitectureConflictReport`, `ArchitectureDocsUpdated`
 
-Inspect is read-only. Update writes the planning tree after an ask. A merged merge request that the owner asked to archive calls catalog socket `task-fill`. Task fill stays on socket `task-fill` and in the entity file under that pack `docs_root`. These layers do not own Terraform DAG, security, test authoring, idempotency, or module-shape review.
+Inspect is read-only. Update writes the planning tree after an ask. A merged merge request that the owner asked to archive calls catalog socket `task-fill`. Task fill remains on socket `task-fill` and in the entity file under that pack `docs_root`. These layers do not own Terraform DAG, security, test authoring, idempotency, or module-shape review.
 
 ### Item G. Meta engine and foundation
 

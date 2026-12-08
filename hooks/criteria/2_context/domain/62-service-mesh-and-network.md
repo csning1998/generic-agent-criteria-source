@@ -14,7 +14,7 @@ Official source URL is <https://istio.io/latest/docs/overview/dataplane-modes/>
 
 One cluster MAY run both modes. The mix boundary MUST be recorded. The mix MUST NOT spread without a record.
 
-1. **L7 Capability Enabled on Demand**. A waypoint MUST be created only in a namespace that needs L7 (HTTP routing, header authorization, or request-level metrics). A namespace that does not need L7 MUST NOT receive a waypoint, so that the failure surface stays small.
+1. **L7 Capability Enabled on Demand**. A waypoint MUST be created only in a namespace that needs L7 (HTTP routing, header authorization, or request-level metrics). A namespace that does not need L7 MUST NOT receive a waypoint. The failure surface therefore remains small.
 
 ## Section 2. Identity
 
@@ -34,7 +34,7 @@ One cluster MAY run both modes. The mix boundary MUST be recorded. The mix MUST 
 
 ## Section 4. Consul Connect
 
-1. **ACL Prerequisite**. Before Connect is enabled, ACL MUST already default to `deny`. See Section 5 of `40-identity-and-secrets.md`.
+1. **ACL Prerequisite**. Before Connect is enabled, ACL MUST already default to `deny`. Refer to Section 5 of `40-identity-and-secrets.md`.
 
 2. **Intention as the Authorization Source**. Service-to-service authorization MUST be an intention in version control. An intention created by hand through the API MUST NOT be long-term state. Section 9 Item A of `ENGINEERING_PRINCIPLES.md` applies.
 

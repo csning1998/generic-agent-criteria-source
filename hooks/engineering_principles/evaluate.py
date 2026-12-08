@@ -392,7 +392,7 @@ def find_command_without_path_reason(
                 GENERIC_MODULE_RE,
                 "A shell write targeting terraform/modules or "
                 "ansible/roles/utils_* needs owner leave this session. "
-                "Owner phrase: leave generic module.",
+                "Owner phrase: allow generic module.",
             )
     if READ_ONLY_CMD_RE.search(command):
         return None
@@ -530,7 +530,7 @@ def find_generic_module_write_reason(
             None,
             f"Generic module {path} is shared. Do not edit it without owner "
             "leave for this module in this session. Owner phrase: "
-            "leave generic module.",
+            "allow generic module.",
         )
     if has_added_match(before, text, HARDCODED_VAULT_PRODUCTION_RE):
         return render_cite(
@@ -577,7 +577,7 @@ def find_iac_policy_write_reason(
         return (
             "99-hook-contract.md Section 3 Item A.4. Name gate: do not create "
             "a new path that still says bootstrapper. Existing leftover paths "
-            "may stay until the planned rename. "
+            "may remain until the planned rename. "
             "Do not rewrite the content to evade this rule."
         )
 

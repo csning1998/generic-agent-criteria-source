@@ -10,6 +10,8 @@ when-to-use: merge request, pull request, MR body, PR body, Changes, Fixes
 
 The repository MR or PR template MUST be opened before drafting. GitLab uses `.gitlab/merge_request_templates/default.md`. GitHub uses `.github/pull_request_template.md`. The headings from the specified template file MUST be followed.
 
-The Changes section MUST describe only the net difference from the last merged MR to the current submission. The Fixes section MUST record only inherited defects. Listing temporary mistakes introduced and subsequently fixed within this branch is strictly prohibited.
+When the owner explicitly requests a single section of the template, such as `Summary`, `Changes`, or `Fixes`, the Agent MUST output only that requested section in the template format and MUST omit all other sections.
+
+The Changes section MUST describe only the net difference from the last merged MR to the current submission. The Fixes section MUST record only inherited defects. Listing temporary mistakes introduced and subsequently fixed within this branch is strictly prohibited. Every `Changes` entry MUST state only architectural rationale and net state transitions, and MUST NOT narrate file-by-file `git diff` changes. Each change MUST belong to exactly one `h3` subsection without cross-subsection duplication or artificial item-count symmetry.
 
 Creating the MR or PR on GitLab or GitHub MUST NOT occur unless the owner explicitly requested execution in the current turn.

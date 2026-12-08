@@ -4,7 +4,7 @@ Sections 1 through 9 of `ENGINEERING_PRINCIPLES.md` apply to this file. The base
 
 ## Section 1. Version and Compatibility
 
-1. **Support Window**. Kubernetes maintains release branches for the latest three minor versions. Before the executing Agent writes or edits a cluster setting, the executing Agent MUST confirm that the target version is still in support. On the baseline date, v1.36 shipped on 2026-04-22 and v1.37 is scheduled for 2026-08-26.
+1. **Support Window**. Kubernetes maintains release branches for the latest three minor versions. Before the executing Agent writes or edits a cluster setting, the executing Agent MUST confirm that the target version is still in support. On the baseline date, v1.36 was released on 2026-04-22 and v1.37 is scheduled for 2026-08-26.
 
     Official source URL is <https://kubernetes.io/releases/>
 
@@ -46,7 +46,7 @@ Official source URL is <https://www.talos.dev/latest/>
 
 ### Item A. Version Breaking Changes
 
-Helm 4.0.0 shipped on 2025-11-12. Differences from Helm 3 include the following. Server-Side Apply replaced client-side three-way merge as the default. `--atomic` was renamed `--rollback-on-failure`. `--force` was renamed `--force-replace`. A post-renderer argument is now a plugin name, not an executable path. `helm registry login` accepts a domain name only. Helm 3 feature releases end on 2026-09-09. Helm 3 security patches end on 2027-02-10.
+Helm 4.0.0 was released on 2025-11-12. Differences from Helm 3 include the following. Server-Side Apply replaced client-side three-way merge as the default. `--atomic` was renamed `--rollback-on-failure`. `--force` was renamed `--force-replace`. A post-renderer argument is now a plugin name, not an executable path. `helm registry login` accepts a domain name only. Helm 3 feature releases end on 2026-09-09. Helm 3 security patches end on 2027-02-10.
 
 Official source URLs are <https://helm.sh/blog/helm-4-released/> and <https://helm.sh/blog/helm-v3-end-of-life/>
 

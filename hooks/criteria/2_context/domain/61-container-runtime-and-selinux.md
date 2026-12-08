@@ -8,9 +8,9 @@ Sections 6 and 8 of `ENGINEERING_PRINCIPLES.md` are prerequisites for this file.
 
 2. **Reproducible Build**. Every external input in a Containerfile MUST be pinned. That set includes the base-image digest, each package version, and the checksum of each downloaded file. `latest` is forbidden. A package install without a version is forbidden. `curl | sh` without a checksum is forbidden.
 
-3. **Layering and Cache**. Build instructions MUST place a low-churn layer before a high-churn layer. Secret material MUST NOT be written into any layer, including an intermediate layer. A build-time secret MUST use a build-secret mount. A build arg MUST NOT carry a secret.
+3. **Layering and Cache**. Build instructions MUST place a low-churn layer before a high-churn layer. Secret material MUST NOT be written into any layer, including an intermediate layer. A build-time secret MUST use a build-secret mount. A build arg MUST NOT contain a secret.
 
-4. **Labels**. An image MUST carry the OCI labels `org.opencontainers.image.revision` (commit SHA), `.source`, `.created`, and `.base.digest`. Section 9 Item A of `ENGINEERING_PRINCIPLES.md` applies.
+4. **Labels**. An image MUST include the OCI labels `org.opencontainers.image.revision` (commit SHA), `.source`, `.created`, and `.base.digest`. Section 9 Item A of `ENGINEERING_PRINCIPLES.md` applies.
 
 ## Section 2. Rootless Podman
 
@@ -44,7 +44,7 @@ A rootless Quadlet file MUST live on the systemd search path of that user and MU
 
 2. **Boolean Bypass Prohibited**. A global boolean such as `setsebool -P container_manage_cgroup on` MUST NOT be the fix for a single case, unless the meaning of that boolean matches the need and the change is recorded.
 
-3. **Volume Labels**. A container mount MUST NOT carry the relabel option `:z`, `:Z`, or `relabel=`. A relabel walks the whole source tree and replaces the label of every file below the source path. A relabel of a parent directory therefore removes access from every running container which mounts a path below that directory. A host path which a container mounts MUST receive its label from a file context rule (`semanage fcontext` and `restorecon`).
+3. **Volume Labels**. A container mount MUST NOT include the relabel option `:z`, `:Z`, or `relabel=`. A relabel walks the whole source tree and replaces the label of every file below the source path. A relabel of a parent directory therefore removes access from every running container which mounts a path below that directory. A host path which a container mounts MUST receive its label from a file context rule (`semanage fcontext` and `restorecon`).
 
 4. **Custom Policy**. A custom policy MUST be a policy module (`.te` / `.fc`), MUST be in version control, and MUST be installed by Ansible. Raw `audit2allow` output MUST NOT be applied without review.
 
@@ -52,7 +52,7 @@ A rootless Quadlet file MUST live on the systemd search path of that user and MU
 
     Refer to <https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/> for the official Kubernetes v1.36 release notes.
 
-6. **Agent Bind Mounts**. A command which the executing Agent runs MUST NOT bind mount a host path into a container through `-v`, `--volume`, or `--mount type=bind`, whether read only or writable. A script which the executing Agent writes for execution on the host, such as a hook copy, MUST NOT declare a host bind mount. A host bind mount produces an access vector cache denial when the host path and the container process carry incompatible SELinux labels. A file which a container requires MUST be transferred into the target container through `podman create` and `podman cp`. The executing Agent MUST NOT run `podman kube play` or a compose command, since both read mounts from a declaration file. `gate-check.py` denies a direct bind mount command, a kube play or compose command, and a script below a temporary directory which contains a host bind mount. `gate-check.py` does not inspect a script outside a temporary directory.
+6. **Agent Bind Mounts**. A command which the executing Agent runs MUST NOT bind mount a host path into a container through `-v`, `--volume`, or `--mount type=bind`, whether read only or writable. A script which the executing Agent writes for execution on the host, such as a hook copy, MUST NOT declare a host bind mount. A host bind mount produces an access vector cache denial when the host path and the container process have incompatible SELinux labels. A file which a container requires MUST be transferred into the target container through `podman create` and `podman cp`. The executing Agent MUST NOT run `podman kube play` or a compose command, since both read mounts from a declaration file. `gate-check.py` denies a direct bind mount command, a kube play or compose command, and a script below a temporary directory which contains a host bind mount. `gate-check.py` does not inspect a script outside a temporary directory.
 
 7. **Agent SELinux State Writes**. A command which the executing Agent runs, and a script which the executing Agent writes for execution on the host, MUST NOT write an SELinux label or change SELinux policy. The ban covers `chcon`, `restorecon`, `setfiles`, `chcat`, `semanage`, `setsebool`, and `semodule`, including a call through `sudo` or `podman unshare`, the container option `--security-opt label=disable`, and the super privileged container type `spc_t` (for example `--security-opt label=type:spc_t`). The executing Agent MUST report a needed label or policy change to the owner. `gate-check.py` denies these forms in a command and in a script below a temporary directory. A repository hook which runs `chcon` during `git commit` executes outside the inspection of `gate-check.py`.
 

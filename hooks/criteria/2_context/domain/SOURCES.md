@@ -74,7 +74,7 @@ Every link in this file was verified on 2026-08-18. Before the executing Agent c
 
 The items below receive only a principle in this directory. This directory does not pin a version or a license detail, because verification on the baseline date was not enough to confirm the current state.
 
-- VMware vSphere licensing and packaging under Broadcom. See Section 3 Item A of `71-virtualization-onprem.md`.
-- Recommended pairing of the Nutanix Prism API and the `nutanix` Terraform provider. See Section 4 Item B of `71-virtualization-onprem.md`.
+- VMware vSphere licensing and packaging under Broadcom. Refer to Section 3 Item A of `71-virtualization-onprem.md`.
+- Recommended pairing of the Nutanix Prism API and the `nutanix` Terraform provider. Refer to Section 4 Item B of `71-virtualization-onprem.md`.
 - The current MicroK8s addon list and the maintenance status of each addon.
 - The current Keycloak major version and the breaking-change history of the Keycloak admin API.

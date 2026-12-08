@@ -23,6 +23,6 @@ This scenario governs local execution acts which modify working-tree file bytes.
 
 ## Section 2. Separation of Concerns and External Attachments
 
-- Specific programming language rules are dispatched exclusively by `languages.md`. This scenario MUST NOT hold language-specific clauses.
+- Specific programming language rules are dispatched exclusively by `languages.md`. This scenario MUST NOT contain language-specific clauses.
 - Test-driven development workflows are governed independently by `test-driven-development.md`. This scenario MUST NOT preload TDD clauses.
 - Merge request and commit message formatting requirements are governed independently by `merge-request-compose.md` and `commit.md` via § 204.

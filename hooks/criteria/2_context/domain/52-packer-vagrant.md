@@ -12,13 +12,13 @@ Sections 1 through 9 of `ENGINEERING_PRINCIPLES.md` apply to this file. Section 
 
 ## Section 2. Packer-Specific
 
-1. **Plugin Pinning**. The `packer {}` block MUST declare `required_plugins` and MUST pin each plugin version. Packer has shipped plugins apart from the core since 1.7. An unpinned plugin lets the build drift over time.
+1. **Plugin Pinning**. The `packer {}` block MUST declare `required_plugins` and MUST pin each plugin version. Packer has distributed plugins apart from the core since 1.7. An unpinned plugin lets the build drift over time.
 
 2. **Reproducible Build Input**. A source image MUST be named by an immutable identifier (an AMI ID, an OCI digest, or an ISO checksum). `most_recent = true` is forbidden. An ISO source MUST set `iso_checksum`.
 
 3. **Provisioner Boundary**. When Packer calls Ansible, that role MUST also be runnable on an already-built host. A role that is true only inside the Packer environment, such as a role that assumes a path under `/tmp` already exists, is forbidden.
 
-4. **Output Tagging**. An image MUST carry traceable tags. The required tags are the source commit SHA, the build time, the base-image identifier, and the Packer version. Section 9 Item A of `ENGINEERING_PRINCIPLES.md` applies.
+4. **Output Tagging**. An image MUST include traceable tags. The required tags are the source commit SHA, the build time, the base-image identifier, and the Packer version. Section 9 Item A of `ENGINEERING_PRINCIPLES.md` applies.
 
 ## Section 3. Vagrant-Specific
 

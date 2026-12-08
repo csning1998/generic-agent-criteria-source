@@ -71,7 +71,7 @@ LABEL_DISABLE_PATTERN = re.compile(
 )
 HOST_PATH_PREFIXES = ("/", ".", "~", "$")
 # The hook compares paths with these roots and never writes there.
-# /tmp stays listed because TMPDIR may sit below /tmp.
+# /tmp remains listed because TMPDIR may sit below /tmp.
 TEMP_DIRECTORIES = (
     Path(tempfile.gettempdir()),
     Path("/tmp"),  # NOSONAR
@@ -457,7 +457,7 @@ def has_selinux_state_write(text: str) -> bool:
 
 
 def has_commit_no_verify_flag(command: str) -> bool:
-    """Report whether a git commit in command carries the short flag -n."""
+    """Report whether a git commit in command contains the short flag -n."""
     joined = command.replace(LINE_CONTINUATION, " ")
     return any(
         has_line_commit_no_verify_flag(line) for line in joined.splitlines()
@@ -476,7 +476,7 @@ def parse_shell_tokens(line: str) -> list[str]:
 
 
 def inspect_short_flag_cluster(token: str) -> tuple[bool, bool]:
-    """Return whether a flag cluster holds -n and takes the next token."""
+    """Return whether a flag cluster contains -n and takes the next token."""
     for index, flag in enumerate(token[1:]):
         if flag == "n":
             return True, False
@@ -486,7 +486,7 @@ def inspect_short_flag_cluster(token: str) -> tuple[bool, bool]:
 
 
 def has_line_commit_no_verify_flag(line: str) -> bool:
-    """Report whether a git commit in one shell line carries the flag -n."""
+    """Report whether a git commit in one shell line contains the flag -n."""
     in_git = in_commit = skip_value = False
     for token in parse_shell_tokens(line):
         if token in SHELL_SEPARATORS:

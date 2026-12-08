@@ -8,14 +8,14 @@ updated: 2026-08-19
 
 Working note from 2026-08-19. Not an architecture adjudication. Delete or replace after the owner decides the SSoT layout.
 
-Owner intent recorded in that session. Grok is the entity home for skills and for standing rules. Claude Code and Google Antigravity (agy) point at Grok. Ollama stays out of live sync.
+Owner intent recorded in that session. Grok is the entity home for skills and for standing rules. Claude Code and Google Antigravity (agy) point at Grok. Ollama is excluded from live sync.
 
 ## Section 1. Claims that match this machine
 
 - `~/.claude/CLAUDE.md` is injected whole at Claude Code start. `~/.claude/lang_*.md` is opened only when the model follows § 404 in that file.
 - Ollama `SYSTEM` is baked at `ollama create`. A later edit of a markdown rule file does not update a live model.
 - `hooks/bin/engineering-principles.py` injects nothing on `SessionStart` and `UserPromptSubmit`. `hooks/principles/*.md` is opened by the model. `PreToolUse` denies by compiled regex on tool arguments.
-- Claude Code can follow a symlink under `~/.claude/skills/` to another directory that holds `SKILL.md`.
+- Claude Code can follow a symlink under `~/.claude/skills/` to another directory which contains `SKILL.md`.
 - Grok `Stop` input includes `lastAssistantMessage`. The current `hooks/engineering-principles.json` does not register `Stop`. `PostToolUse` matches `Read` and `read_file` only.
 
 ## Section 2. Claims that conflict with this Grok Build
@@ -51,7 +51,7 @@ Grok scans `~/.claude/settings.json` hooks as a compatibility source (`docs/user
 
 1. `PreToolUse`. Structural rules on tool arguments. Regex. Deny before the call.
 2. `PostToolUse` and `Stop`. Pattern rules on model-produced text (file body, commit message, assistant reply). Rewrite or block after the fact. This layer is incomplete on Grok today.
-3. Skills. Rules that need task context and cannot be a closed pattern set. Description stays in context. Body loads when the task matches.
+3. Skills. Rules that need task context and cannot be a closed pattern set. Description remains in context. Body loads when the task matches.
 
 Disciplinary markdown still exists. It is not sufficient as context-only self-check. A hook must apply the same patterns at layer 2.
 
@@ -73,7 +73,7 @@ Disciplinary markdown still exists. It is not sufficient as context-only self-ch
 
 ## Section 6. Tracked idempotency gaps
 
-These remain open. A later apply can drift if they stay unclosed.
+These remain open. A later apply can drift if they remain unclosed.
 
 1. `evaluate_write` returns immediately when `is_self_path` is true. `~/.grok/terraform/` therefore skips the IaC write gate. A side-channel edit in that tree is not denied by PreToolUse.
-2. `allow guest sql` still permits a mutating guest SQL command for the rest of the session. A second apply of the declared IaC can overwrite that guest repair. The phrase is an owner override, not a durable exception. Durable exceptions stay in `planning/decisions.md`.
+2. `allow guest sql` still permits a mutating guest SQL command for the rest of the session. A second apply of the declared IaC can overwrite that guest repair. The phrase is an owner override, not a durable exception. Durable exceptions reside in `planning/decisions.md`.

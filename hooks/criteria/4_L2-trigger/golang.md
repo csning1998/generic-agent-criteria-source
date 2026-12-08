@@ -7,11 +7,11 @@
 - **(c) Naming**：
     - `MixedCaps` MUST be used in every case. `under_scores` are prohibited except inside `_test.go` filenames and build-tag-style suffixes (`_linux.go`)
     - Exported identifiers MUST use `PascalCase`. Unexported identifiers MUST use `camelCase`. An initialism (`ID`, `URL`, `HTTP`, `API`) MUST keep uniform case in every case (`userID`, not `userId`)
-    - Language-agnostic verb-initial naming (§401(k)) applies. A boolean-returning function MUST carry a predicate prefix (`is`, `has`, `can`) or an equivalent self-evident predicate word (`Exists`, `Contains`). A bare noun or bare past-participle name for a boolean function is prohibited
-    - A single-letter receiver name tied to the type's first letter (`func (p *Printer) ...`) is the default. A receiver name MUST stay identical across every method of the same type
+    - Language agnostic leading verb naming (§ 306(b)) applies. A boolean function MUST use a predicate prefix (`is`, `has`, `can`), a self evident predicate word (`Exists`, `Contains`), or a transitive predicate verb (`matches`, `restates`). A bare noun or bare past participle name for a boolean function is prohibited
+    - A receiver name SHOULD use one or two letters derived from the type name (`func (p *Printer)`, `func (op *Operator)`). Visually ambiguous single letters such as `o` and `l` SHOULD be avoided. A receiver name MUST remain identical across every method of the same type
     - A package name MUST be a short, lowercase, single word with no underscore. A package name MUST NOT stutter with an exported symbol inside it, for example `config.Load`, not `config.ConfigLoad`
 - **(d) Error Handling**：
-    - An error MUST be checked at the call site which produces it. A discarded error via a bare `_` assignment MUST carry a one-line WHY comment explaining why the failure is safe to ignore
+    - An error MUST be checked at the call site which produces it. A discarded error via a bare `_` assignment MUST include a one-line WHY comment explaining why the failure is safe to ignore
     - Error wrapping MUST use `fmt.Errorf` with the `%w` verb, never `%v` or string concatenation, when the caller may need `errors.Is`/`errors.As` on the result
     - An error string MUST NOT be capitalized and MUST NOT end with punctuation, matching the standard library convention
     - A package-level sentinel error MUST be declared with `errors.New` and named with an `Err` prefix (`ErrNotFound`). A custom error type MUST implement `error` on a pointer or value receiver consistently with how the type is otherwise used
@@ -25,12 +25,13 @@
     - A constructor MUST be named `New` (package-level, single primary type) or `NewX` (multiple constructible types in one package), and MUST return a pointer unless the type is designed for value semantics throughout
     - Struct embedding MUST be used only to state a genuine is-a or delegation relationship. Embedding solely to shorten field access chains is prohibited
 - **(g) Testing**：
-    - A test file MUST use table-driven cases with `t.Run` subtests once more than two cases exercise the same function, matching this project's own established style
+    - A test file MUST consolidate two or more test cases into a table-driven test with `t.Run` subtests whenever those cases share identical fixture setup and assertion logic, whether exercising the same function or sibling entry points
+    - Per § 202(g), a unit test MUST isolate host state (`os/user`, `PATH`, `VAULT_*`) via `t.Setenv`, `t.TempDir()`, or injectable fields
     - `t.Helper()` MUST be called at the top of any test helper function which itself calls `t.Fatalf`/`t.Errorf`. This attributes a reported failure's line number to the caller instead of the helper itself
     - `t.TempDir()` MUST be used for filesystem fixtures in every case. A hardcoded `/tmp` path is prohibited
     - A test MUST assert the exact expected value or an exact substring/format match where feasible, not merely a non-nil error, when the code path under test has more than one distinct failure mode
 - **(h) Package Structure**：
     - `internal/` MUST be used for any package not intended for import outside the module. A dependency cycle between packages is prohibited. A shared type MUST be extracted to a lower-level package instead
-    - A file MUST stay close to 300 to 390 lines. A file which grows past the 300 to 390 line range for one cohesive responsibility SHOULD be split into multiple files within the same package by responsibility, not by arbitrary line count
+    - A file MUST remain close to 300 to 390 lines. A file which grows past the 300 to 390 line range for one cohesive responsibility SHOULD be split into multiple files within the same package by responsibility, not by arbitrary line count
 - **(i) Documentation Comments**：
-    - An exported identifier's doc comment MUST begin with the identifier's own name as the first word, matching `go doc` and `golint` conventions. Comment content and length otherwise follow `401-d_Comment_Standards.md` and `401-h_Code_Comment_Decisions_and_Lifecycle.md`
+    - An exported identifier's doc comment MUST begin with the identifier's own name as the first word, matching `go doc` and `golint` conventions. Comment content and length MUST follow § 304

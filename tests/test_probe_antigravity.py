@@ -20,7 +20,7 @@ IDE_URL = (
 
 
 def write_asar(path: Path, files: dict[str, bytes]) -> Path:
-    """Write a minimal asar archive holding files at the top level."""
+    """Write a minimal asar archive containing files at the top level."""
     entries, body, offset = {}, b"", 0
     for name, data in files.items():
         entries[name] = {"offset": str(offset), "size": len(data)}
@@ -40,10 +40,10 @@ def write_asar(path: Path, files: dict[str, bytes]) -> Path:
 
 
 class FakeResponse(io.BytesIO):
-    """Response stub carrying a Content-Encoding header."""
+    """Response stub with a Content-Encoding header."""
 
     def __init__(self, payload: bytes, encoding: str = "") -> None:
-        """Hold payload and the optional Content-Encoding value."""
+        """Store payload and the optional Content-Encoding value."""
         super().__init__(payload)
         self.headers = {"Content-Encoding": encoding} if encoding else {}
 

@@ -7,7 +7,9 @@ from io import StringIO
 from pathlib import Path
 
 import pytest
+from engineering_principles.config import LINTER_CMD_RE
 from engineering_principles.config import OLD_TEXT_MAX_BYTES
+from engineering_principles.config import TEST_RUNNER_CMD_RE
 from engineering_principles.dispatch import intercept_pre_tool_use
 from engineering_principles.dispatch import intercept_session_start
 from engineering_principles.dispatch import intercept_user_prompt
@@ -20,6 +22,7 @@ from engineering_principles.manifest import load_planning_manifest
 from engineering_principles.payload import extract_command
 from engineering_principles.payload import load_old_text
 from engineering_principles.state import extract_session_id
+from engineering_principles.tdd_gate import is_tdd_test_path
 
 
 @pytest.fixture
@@ -80,7 +83,7 @@ def test_generic_leave_still_blocks_product_and_vault(
 ) -> None:
     """Leave does not permit product names or vault.production."""
     payload = _payload(workspace)
-    record_leave(payload, "leave generic module")
+    record_leave(payload, "allow generic module")
     module_path = _module_path(workspace)
     assert "cannot name a product" in (
         find_write_deny_reason(
@@ -110,7 +113,7 @@ def test_generic_write_needs_architecture_then_allows(
 ) -> None:
     """A clean generic write still needs planning reads first."""
     payload = _payload(workspace)
-    record_leave(payload, "leave generic module")
+    record_leave(payload, "allow generic module")
     module_path = _module_path(workspace)
     body = 'resource "vault_kv_secret_v2" "this" {}\n'
     assert "Architecture gate" in (
@@ -549,7 +552,7 @@ def test_scoped_leave_and_local_exec(
     """Named leave does not cover another module. local-exec is denied."""
     monkeypatch.setenv("GROK_SESSION_ID", "scope-session")
     payload = _payload(workspace, session="scope-session")
-    record_leave(payload, "leave generic module vault-credential")
+    record_leave(payload, "allow generic module vault-credential")
     planning = workspace / "planning"
     record_read(payload, str(planning / "decisions.md"))
     record_read(payload, str(planning / "architecture.md"))
@@ -767,7 +770,7 @@ def test_missing_session_does_not_leak_leave(
         "workspaceRoot": str(workspace),
         "cwd": str(workspace),
     }
-    record_leave(leave_payload, "leave generic module")
+    record_leave(leave_payload, "allow generic module")
     other_payload = {
         "hookEventName": "PreToolUse",
         "workspaceRoot": str(workspace),
@@ -779,3 +782,50 @@ def test_missing_session_does_not_leak_leave(
         )
         or ""
     )
+
+
+def test_allow_generic_module_replaces_legacy_phrases(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Only allow generic module grants shared-module authorization."""
+    for idx, phrase in enumerate(
+        ("leave generic module", "authorized to edit generic")
+    ):
+        session_id = f"legacy-phrase-{idx}"
+        monkeypatch.setenv("GROK_SESSION_ID", session_id)
+        payload = _payload(workspace, session=session_id)
+        record_leave(payload, phrase)
+        reason = find_write_deny_reason(
+            payload, _module_path(workspace), "variable x {}", ""
+        )
+        assert reason is not None
+        assert "allow generic module" in reason
+
+    monkeypatch.setenv("GROK_SESSION_ID", "allow-phrase")
+    allowed = _payload(workspace, session="allow-phrase")
+    planning = workspace / "planning"
+    record_read(allowed, str(planning / "decisions.md"))
+    record_read(allowed, str(planning / "architecture.md"))
+    record_leave(allowed, "allow generic module")
+    assert (
+        find_write_deny_reason(
+            allowed, _module_path(workspace), "variable x {}", ""
+        )
+        is None
+    )
+
+
+def test_terraform_test_and_lint_patterns_recognized() -> None:
+    """Terraform test, fmt, validate, and .tftest.hcl match TDD gates."""
+    assert TEST_RUNNER_CMD_RE.search("terraform test") is not None
+    assert (
+        TEST_RUNNER_CMD_RE.search("terraform -chdir=terraform/modules/foo test")
+        is not None
+    )
+    assert LINTER_CMD_RE.search("terraform fmt -check -recursive") is not None
+    assert LINTER_CMD_RE.search("terraform validate") is not None
+    assert (
+        LINTER_CMD_RE.search("terraform -chdir=terraform/layers/bar validate")
+        is not None
+    )
+    assert is_tdd_test_path("modules/foo/basic.tftest.hcl") is True

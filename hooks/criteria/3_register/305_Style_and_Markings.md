@@ -18,5 +18,5 @@ Lexical, symbol, connective, and referent prohibitions across written artifacts 
     - **`since` Versus `because`**：`since` MUST introduce existing stative or passive conditions (`is`, `are`, `has been`). `because` MUST introduce dynamic actions. A comma precedes `since` only after an enumeration or coordinated clauses.
 - **(c) Markings and Bilingual Glossing**：
     - Hyphenated compounds in running prose are prohibited outside backticked identifiers, `$` math spans, and `mermaid` fences (`allow list`, not `allow-list`).
-    - Parentheses MAY hold brief markers or glosses (`e.g.`, `i.e.`, `such as`) and MUST NOT wrap a standalone sentence. Colons MAY introduce lists, examples, definitions, or URL prefixes and MUST NOT join independent clauses.
+    - Parentheses MAY contain brief markers or glosses (`e.g.`, `i.e.`, `such as`) and MUST NOT wrap a standalone sentence. Colons MAY introduce lists, examples, definitions, or URL prefixes and MUST NOT join independent clauses.
     - In Chinese technical documents, first introduction of an English term requiring a gloss MUST use full width parentheses `English（中文）` with explicit sense disambiguation when polysemous. Subsequent occurrences of that term MUST use bare English without repeating the gloss.

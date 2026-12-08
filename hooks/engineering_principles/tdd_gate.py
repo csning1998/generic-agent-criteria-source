@@ -367,6 +367,36 @@ def _extract_tool_edit_pairs(
     return [content] if content is not None else []
 
 
+def _load_file_text(path: str) -> str:
+    """Return UTF-8 file contents when path is an existing regular file."""
+    try:
+        candidate = Path(path)
+        if candidate.is_file():
+            return candidate.read_text(encoding="utf-8")
+    except OSError:
+        pass
+    return ""
+
+
+def _derive_contextual_pair(
+    current: str, pairs: list[tuple[str, str]]
+) -> tuple[str, str] | None:
+    """Derive full (before, after) file text from edit pairs."""
+    if not current or not pairs:
+        return None
+    if all(old and old in current for old, _ in pairs):
+        after = current
+        for old, new in pairs:
+            after = after.replace(old, new)
+        return current, after
+    if all(new and new in current for _, new in pairs):
+        before = current
+        for old, new in pairs:
+            before = before.replace(new, old)
+        return before, current
+    return None
+
+
 def is_non_behavioral_tool_edit(
     path: str,
     tool_input_data: dict[str, Any],
@@ -381,42 +411,61 @@ def is_non_behavioral_tool_edit(
         return False
     if all(not b and not a for b, a in pairs):
         return False
+    if _find_content_edit_pair(tool_input_data, before_fallback) is None:
+        contextual = _derive_contextual_pair(_load_file_text(path), pairs)
+        if contextual is not None:
+            return is_non_behavioral_edit(path, contextual[0], contextual[1])
     return all(is_non_behavioral_edit(path, b, a) for b, a in pairs)
 
 
-def is_scaffolding_only_text(text: str) -> bool:
+def is_scaffolding_only_text(text: str, *, path: str = "") -> bool:
     """Return True if text only contains stubs or type declarations."""
     clean = text.strip()
     if not clean:
         return True
-    try:
-        tree = ast.parse(clean)
-        for node in ast.walk(tree):
-            if isinstance(
-                node,
-                (
-                    ast.If,
-                    ast.IfExp,
-                    ast.For,
-                    ast.AsyncFor,
-                    ast.While,
-                    ast.Match,
-                ),
-            ):
-                return False
-            if isinstance(node, ast.Return) and node.value is not None:
-                return False
-            if isinstance(node, ast.Assign) and isinstance(
-                node.value, (ast.BinOp, ast.Call)
-            ):
-                return False
-        return True
-    except SyntaxError:
+    c_style_suffixes = {".go", ".ts", ".tsx", ".js", ".jsx"}
+    is_c_style = bool(path and Path(path).suffix.lower() in c_style_suffixes)
+    if not is_c_style:
+        try:
+            tree = ast.parse(textwrap.dedent(clean))
+            for node in ast.walk(tree):
+                if isinstance(
+                    node,
+                    (
+                        ast.If,
+                        ast.IfExp,
+                        ast.For,
+                        ast.AsyncFor,
+                        ast.While,
+                        ast.Match,
+                    ),
+                ):
+                    return False
+                if isinstance(node, ast.Return) and node.value is not None:
+                    return False
+                if isinstance(node, ast.Assign) and isinstance(
+                    node.value, (ast.BinOp, ast.Call)
+                ):
+                    return False
+            return True
+        except SyntaxError:
+            pass
+    if is_c_style or ("//" in clean or "/*" in clean):
         stripped = _extract_c_style_code_tokens(clean, keep_strings=False)
-        if re.search(r"\b(if|elif|while|for|match|case|switch)\b", stripped):
-            return False
-        if re.search(r"\breturn\s+[^\n#]+", stripped):
-            return False
+    else:
+        stripped = _extract_comment_stripped_tokens(
+            clean,
+            find_comment=_find_hash_comment_end,
+            quotes=frozenset({'"', "'"}),
+            extract_string=lambda t, i, q: (
+                '""',
+                _find_python_string_end(t, i, q),
+            ),
+        )
+    if re.search(r"\b(if|elif|while|for|match|case|switch)\b", stripped):
+        return False
+    if re.search(r"\breturn\s+[^\n#]+", stripped):
+        return False
     return True
 
 
@@ -506,7 +555,7 @@ def find_tdd_write_deny_reason(
         return None
 
     if stage == "red_pending_verification":
-        if not is_scaffolding_only_text(text):
+        if not is_scaffolding_only_text(text, path=path):
             return (
                 "202_Test_Driven_Development.md § 202(a)(1). Red step "
                 "scaffolding: writing business logic or control flow before "

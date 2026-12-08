@@ -141,7 +141,7 @@ TEST_RUNNER_CMD_RE = re.compile(
 LINTER_CMD_RE = re.compile(
     r"\b(ruff\s+(?:check|format)|pyright|mypy|flake8|"
     r"eslint|tsc|biome\s+(?:check|lint)|ng\s+lint|"
-    r"golangci-lint|go\s+vet|gofmt|goimports|staticcheck|"
+    r"golangci-lint|go\s+vet|staticcheck|"
     r"terraform(?:\s+-chdir=\S+)?\s+(?:fmt|validate)|"
     r"(?:bun|npm)\s+run\s+(?:lint|check|build|typecheck))\b"
 )

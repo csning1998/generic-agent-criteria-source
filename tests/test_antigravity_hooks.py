@@ -2188,7 +2188,6 @@ def test_record_tdd_post_tool_supplemental_passing_test_transitions_to_idle(
     "linter_cmd",
     [
         "go vet ./pkg/issuedtokens",
-        "gofmt -l ./pkg/issuedtokens",
         "golangci-lint run ./pkg/issuedtokens",
     ],
 )

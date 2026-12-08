@@ -5,6 +5,8 @@
     - A document MUST open with `---`
     - 2-space indent is mandatory. Tabs are strictly prohibited
     - A list item under a mapping key MUST NOT be additionally indented past the key, per the project's existing `yamllint` configuration
+    - Plain YAML strings SHOULD use single quotes. Double quotes MAY be used when a value contains inner single quotes
+    - Lines MUST NOT exceed the repository `yamllint` line-length limit
 - **(c) Naming and Values**：
     - `snake_case` MUST be used for task names' variable references and for role/variable identifiers
     - Boolean literals MUST use `true`/`false`. `yes`/`no` and `True`/`False` are prohibited
@@ -15,4 +17,8 @@
     - A destructive or irreversible task MUST be guarded by a `when:` condition stating the exact precondition, not left unconditional
 - **(e) Jinja2 Templating**：
     - A multi-line string concatenation MUST use the `~` operator inside a single `{{ }}` expression. A folded scalar (`>-`) or a backslash line continuation MUST NOT be used to concatenate a string, since either introduces a literal space at the line break
+    - A multi-line Jinja2 expression or `assert.that` condition MUST use a folded strip scalar (`>-`)
+    - Opening and closing delimiters (`{{` and `}}`, and multi-line grouping parentheses `(` and `)`) MUST each occupy their own aligned line with inner content indented by 2 spaces
+    - Multi-stage filter pipelines MUST align each leading pipe (`|`) vertically with the expression source column, grouping short terminal filter chains on one line when readability improves
+    - Multi-line membership assertions (`in` and `not in`) MUST separate the left operand, the operator, and the parenthesized right-hand block onto distinct lines
     - A secret value rendered into a template MUST NOT be logged; the task which produces it MUST set `no_log: true`

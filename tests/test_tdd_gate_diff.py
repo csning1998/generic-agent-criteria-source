@@ -5,11 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from engineering_principles.tdd_gate import is_non_behavioral_tool_edit
-from engineering_principles.tdd_gate import is_scaffolding_only_text
-from engineering_principles.tdd_gate import load_state
-from engineering_principles.tdd_gate import persist_state
-from engineering_principles.tdd_gate import record_tdd_post_tool
+from engineering_principles.runtime.state import load_state
+from engineering_principles.runtime.state import persist_state
+from engineering_principles.tdd.state_machine import record_tdd_post_tool
+from engineering_principles.tdd.tokens import is_non_behavioral_tool_edit
+from engineering_principles.tdd.tokens import is_scaffolding_only_text
 
 
 def _agy_payload(workspace: Path) -> dict[str, object]:

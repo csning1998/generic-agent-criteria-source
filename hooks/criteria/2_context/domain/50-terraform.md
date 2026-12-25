@@ -50,6 +50,8 @@ After `use_lockfile` is enabled, the IAM policy MUST also grant `s3:GetObject`, 
 
 4. **Automated Tests Under § 202**. Behavioral changes to Terraform or OpenTofu configurations MUST include `*.tftest.hcl` tests verified via `terraform test` (or `tofu test`) under § 202, even when the target layer or module initially lacks test files.
 
+5. **Pre-Push Verification for Layer Changes**. A Terraform layer mutation (including `removed`, `moved`, and managed resource changes) MUST NOT be pushed to a remote branch until `terraform plan` verifies the expected diff. When the change expects converged live state, `terraform apply` MUST complete under explicit owner authorization before `git push`. Running `terraform fmt -check` alone MUST NOT be treated as satisfying pre-push verification. When required credentials or vault proxies are unavailable or expired (for example a short-lived OAuth token), the executing Agent MUST stop before `git push` and MUST output the verification commands for the owner to run.
+
 ## Section 6. Sensitive Values
 
 1. **No Plaintext Persistence**. A sensitive output MUST set `sensitive = true`. Terraform state still stores the value in plaintext. Backend encryption and backend access control are therefore required.

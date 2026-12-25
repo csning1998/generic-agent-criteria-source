@@ -11,7 +11,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["hooks"]
-include = ["engineering_principles*", "adapter_install*"]
+include = ["engineering_principles*", "adapter_install*", "context_docs*"]
 
 [tool.ruff]
 # Specify the target Python version
@@ -55,7 +55,7 @@ lines-after-imports = 2
 [tool.ruff.lint.per-file-ignores]
 "hooks/bin/engineering-principles.py" = ["E402"]
 "hooks/bin/install-adapters.py" = ["E402"]
-"hooks/adapters/cursor/skill-module-gate.py" = ["E402"]
+"hooks/adapters/cursor/skill_module_gate.py" = ["E402"]
 "tests/test_lexicon_consistency.py" = ["E501"]
 "**/*.json" = ["E501", "F821"]
 
@@ -64,6 +64,13 @@ dev = ["ruff>=0.15.20", "pytest>=8"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = [
+  "tests/engineering_principles",
+  "tests/adapters",
+  "tests/adapters/claude",
+  "tests/adapters/cursor",
+  "tests/skills",
+]
 
 [tool.pyright]
 extraPaths = [

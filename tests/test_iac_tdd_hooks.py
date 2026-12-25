@@ -5,10 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from engineering_principles.config import LINTER_CMD_RE
-from engineering_principles.config import TEST_RUNNER_CMD_RE
-from engineering_principles.evaluate import find_ansible_shell_reason
-from engineering_principles.tdd_gate import is_tdd_production_path
+from engineering_principles.gates.iac import find_ansible_shell_reason
+from engineering_principles.runtime.config import LINTER_CMD_RE
+from engineering_principles.runtime.config import TEST_RUNNER_CMD_RE
+from engineering_principles.tdd.paths import is_tdd_production_path
 
 
 @pytest.mark.parametrize(

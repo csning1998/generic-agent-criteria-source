@@ -62,7 +62,7 @@ security:sonarqube:
         -Dsonar.qualitygate.wait=true \
         -Dsonar.sources=hooks,skills,terraform \
         -Dsonar.tests=tests \
-        -Dsonar.test.inclusions="tests/test_*.py" \
+        -Dsonar.test.inclusions="tests/**/test_*.py" \
         -Dsonar.python.coverage.reportPaths="$SONAR_PYTHON_COVERAGE_REPORT_PATHS" \
         -Dsonar.python.version=3.11,3.12,3.13,3.14 \
         -Dsonar.exclusions="**/.terraform/**,**/__pycache__/**,**/.pytest_cache/**,**/.ruff_cache/**,coverage.xml"

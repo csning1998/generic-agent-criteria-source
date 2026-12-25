@@ -8,16 +8,14 @@ import sys
 import tomllib
 from pathlib import Path
 
+from context_docs.cli import parse_cli_arguments
+
 
 _AGENTS_DIR = ".agents"
 _CONTEXTS_FILE = "contexts.toml"
 _MISSING_CONFIG = "config file is absent"
 _MISSING_DIR = "docs_root directory is absent"
 _MISSING_SKILLS_PATH = "skills_path directory is absent"
-_USAGE = (
-    "usage: resolve-context-docs.py "
-    "(--context ID | --socket ID) [--config PATH] [--workspace-root PATH]"
-)
 
 
 def _derive_failure(context_id: str, error: str) -> dict[str, object]:
@@ -308,45 +306,7 @@ def resolve_catalog_path(
 def _parse_cli_arguments(args: list[str]) -> tuple[Path, str, str] | str:
     """Return config path, mode, and id, or a usage error."""
     criteria_root = Path(__file__).resolve().parents[2]
-    config: Path | None = None
-    workspace_root: Path | None = None
-    context_id = ""
-    socket_id = ""
-    index = 0
-    while index < len(args):
-        flag = args[index]
-        needs_value = flag in (
-            "--config",
-            "--context",
-            "--socket",
-            "--workspace-root",
-        )
-        if needs_value and index + 1 >= len(args):
-            return _USAGE
-        if flag == "--config":
-            config = Path(args[index + 1])
-            index += 2
-            continue
-        if flag == "--workspace-root":
-            workspace_root = Path(args[index + 1]).expanduser().resolve()
-            index += 2
-            continue
-        if flag == "--context":
-            context_id = args[index + 1]
-            index += 2
-            continue
-        if flag == "--socket":
-            socket_id = args[index + 1]
-            index += 2
-            continue
-        return _USAGE
-    if bool(context_id.strip()) == bool(socket_id.strip()):
-        return _USAGE
-    if config is None:
-        config = resolve_catalog_path(criteria_root, workspace_root)
-    if context_id.strip():
-        return config, "context", context_id
-    return config, "socket", socket_id
+    return parse_cli_arguments(args, criteria_root, resolve_catalog_path)
 
 
 def main(argv: list[str] | None = None) -> int:

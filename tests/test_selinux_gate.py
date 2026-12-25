@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 from engineering_principles.dispatch import intercept_pre_tool_use
-from engineering_principles.selinux_gate import find_selinux_deny_reason
-from engineering_principles.selinux_gate import is_selinux_governed_file
+from engineering_principles.gates.selinux import find_selinux_deny_reason
+from engineering_principles.gates.selinux import is_selinux_governed_file
 
 
 @pytest.mark.parametrize(

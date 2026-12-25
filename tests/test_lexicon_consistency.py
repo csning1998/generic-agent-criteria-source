@@ -13,14 +13,7 @@ _HOOKS = _REPO / "hooks"
 _SCENARIOS = _HOOKS / "criteria" / "2_context" / "scenarios"
 _CRITERIA = _HOOKS / "criteria"
 
-KNOWN_PENDING_RENAME = frozenset(
-    {
-        "deny",
-        "allow",
-        "deny_cursor_external_write",
-        "block_stop",
-    }
-)
+KNOWN_PENDING_RENAME = frozenset()
 
 # Terraform CLI flags, SELinux filenames, and mesh identity issuers.
 _ALLOWED_PLATFORM_SUBSTRINGS = (
@@ -119,10 +112,10 @@ def test_gate_check_and_post_write_review_share_the_same_harness_predicate_name(
 ):
     """Gate-check and post-write-review share is_cursor_harness."""
     gate_names = set(
-        _function_names(_HOOKS / "adapters" / "claude" / "gate-check.py")
+        _function_names(_HOOKS / "adapters" / "claude" / "gate_check.py")
     )
     post_names = set(
-        _function_names(_HOOKS / "adapters" / "claude" / "post-write-review.py")
+        _function_names(_HOOKS / "adapters" / "claude" / "post_write_review.py")
     )
     assert "is_cursor_harness" in gate_names
     assert "is_cursor_harness" in post_names

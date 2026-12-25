@@ -20,3 +20,6 @@
 6. YAML
     - **(a) Applicable Scope**：The YAML L2 specification applies when files such as `*.yaml`, `*.yml`, or `*.j2` are accessed or retrieved.
     - **(b) L2 Text**：The L2 text resides in [`yaml.md`](../4_L2-trigger/yaml.md).
+7. Python
+    - **(a) Applicable Scope**：The Python L2 specification applies when files such as `*.py`, including `test_*.py` and `*_test.py`, are accessed or retrieved.
+    - **(b) L2 Text**：The L2 text resides in [`python.md`](../4_L2-trigger/python.md).

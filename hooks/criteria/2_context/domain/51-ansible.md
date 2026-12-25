@@ -46,6 +46,8 @@ Before the executing Agent writes or edits a playbook, the executing Agent MUST 
 
 3. **Serialization**. A change to a quorum component (refer to `80-stateful-and-quorum.md`) MUST set `serial: 1` or a stricter value, and MUST set `max_fail_percentage: 0`.
 
+4. **Automated Tests Under § 202**. Behavioral changes to Ansible roles or playbooks MUST include native Ansible test playbooks under `tests/` verified via `ansible-playbook` under § 202, even when the target role initially lacks test files. Test assertions using regexes or dictionary key filters MUST include negative fixtures proving invalid inputs fail the assertion rather than passing vacuously.
+
 ## Section 6. Sensitive Values
 
 1. **Vault File Precedence**. A secret MUST use a file-level ansible-vault. An inline vault string is forbidden. Under templating after 2.19, an inline vault variable and a file vault variable do not behave the same on a re-render path.

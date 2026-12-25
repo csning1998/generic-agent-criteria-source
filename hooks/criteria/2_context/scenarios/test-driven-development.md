@@ -10,6 +10,7 @@ observables:
         - "*.test.tsx"
         - "*.spec.ts"
         - "*.spec.tsx"
+        - "*.tftest.hcl"
     tools: [search_replace, write]
 enforce: [skill, gate_until_read]
 skill: tdd-cycle

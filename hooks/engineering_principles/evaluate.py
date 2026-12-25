@@ -414,6 +414,8 @@ def find_ansible_shell_reason(path: str, text: str, before: str) -> str | None:
     """Return a deny reason for a new non-idempotent Ansible shell task."""
     if not is_ansible_path(path):
         return None
+    if Path(path).suffix.lower() not in {".yaml", ".yml", ".j2"}:
+        return None
     if not has_added_match(before, text, ANSIBLE_SHELL_RE):
         return None
     if ANSIBLE_IDEMPOTENT_RE.search(text):

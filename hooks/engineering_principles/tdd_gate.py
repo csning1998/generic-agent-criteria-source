@@ -65,7 +65,23 @@ def is_tdd_production_path(path: str, workspace_root: Path) -> bool:
         return False
     if resolved.name.endswith(".d.ts"):
         return False
-    return resolved.suffix in {".py", ".ts", ".tsx", ".go"}
+    suffix = resolved.suffix.lower()
+    if suffix in {".py", ".ts", ".tsx", ".go"}:
+        return True
+    rel_parts = resolved.relative_to(ws).parts
+    if suffix in {".tf", ".hcl", ".tofu"}:
+        return (
+            "terraform" in rel_parts
+            and ".terraform" not in rel_parts
+            and not resolved.name.endswith(".lock.hcl")
+        )
+    if suffix in {".yaml", ".yml", ".j2"}:
+        return (
+            "ansible" in rel_parts
+            and "inventory" not in rel_parts
+            and not resolved.name.startswith(".")
+        )
+    return False
 
 
 def _find_string_literal_end(

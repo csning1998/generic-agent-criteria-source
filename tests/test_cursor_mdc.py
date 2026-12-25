@@ -25,6 +25,7 @@ _LANGUAGE_IDS = (
     "markdown",
     "typescript",
     "go",
+    "python",
     "hcl",
     "yaml",
     "notebook",

@@ -7,6 +7,7 @@ Lexical, symbol, referent, and English syntactic constraints in code comments de
     - Restating behavior which source code or `git diff` already shows (WHAT), cataloging discarded designs, and writing out of scope session notes into source files are prohibited.
     - Each code comment MUST express exactly one claim and MUST NOT exceed three lines. Whole system or multi step explanations MUST reside in a narrative file or runbook.
     - Temporary Traditional Chinese comments during development MUST be converted into compliant English prior to opening an MR or PR.
+    - When editing an existing file, comments inside that file containing fragmented multi-sentence phrasing, semicolon-joined clauses, or § 302 prohibited wording (`so`, `would otherwise`, `rather than`, `carry`/`carries`, `hold`/`holds`, `stay`/`stays`) MUST be rewritten into a single compliant claim or removed when restating source code.
 - **(b) Comment Syntax and Framing**：
     - Standard comment markers MUST be used without decorative divider lines (such as `# ====` or `# ----`), anthropomorphic diction, or community slang. Terminology MUST match official documentation of the target technology stack.
     - A contrast clause (`instead of B` or `rather than B`) MAY remain only when substituting `B` would break a contract or introduce a defect. Defensive justification of one valid option among equals and analogies to separate cases (such as `"just as with X"`) are prohibited.

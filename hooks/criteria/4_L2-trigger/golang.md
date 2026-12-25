@@ -4,6 +4,10 @@
 - **(b) Formatting and Static Checks**：
     - `gofmt` MUST leave zero diff before a file is considered finished. `goimports` grouping (standard library, then third-party, then the module's own packages, each group separated by one blank line) MUST be followed
     - `go vet` MUST report zero findings. `golangci-lint` (or the project's configured linter) findings MUST be resolved, not suppressed with `//nolint` unless a one-line WHY comment justifies the specific exception
+    - Every Go production and `_test.go` function MUST stay at or below cognitive complexity 15 (matching SonarQube `go:S3776`), even when `gocognit` is not enabled in the repository's `.gitlab/golangci.yml`
+    - When a repository's linter configuration omits `gocognit`, every created or modified Go function MUST be audited for cognitive complexity at or below 15 before presenting Green, extracting cohesive helpers when exceeded
+    - Every Go production and `_test.go` function MUST declare at most 7 parameters (matching SonarQube `go:S107`); cohesive parameters MUST be grouped into a struct or optional pointer parameter when exceeded
+    - Modified Go production files MUST be audited for string literals of length 5 or more repeated 3 or more times (matching SonarQube `go:S1192`), extracting named constants before presenting Green
 - **(c) Naming**：
     - `MixedCaps` MUST be used in every case. `under_scores` are prohibited except inside `_test.go` filenames and build-tag-style suffixes (`_linux.go`)
     - Exported identifiers MUST use `PascalCase`. Unexported identifiers MUST use `camelCase`. An initialism (`ID`, `URL`, `HTTP`, `API`) MUST keep uniform case in every case (`userID`, not `userId`)
@@ -15,6 +19,9 @@
     - Error wrapping MUST use `fmt.Errorf` with the `%w` verb, never `%v` or string concatenation, when the caller may need `errors.Is`/`errors.As` on the result
     - An error string MUST NOT be capitalized and MUST NOT end with punctuation, matching the standard library convention
     - A package-level sentinel error MUST be declared with `errors.New` and named with an `Err` prefix (`ErrNotFound`). A custom error type MUST implement `error` on a pointer or value receiver consistently with how the type is otherwise used
+    - Every `bufio.Scanner` `Scan()` loop MUST inspect `scanner.Err()` immediately after loop termination. For optional file readers that omit an error return value, a non-nil `scanner.Err()` MUST be logged to `os.Stderr` to avoid silent truncation
+    - An external command wrapper MUST NOT concatenate raw argv values into returned error strings when invocations may contain credentials; report only the command name and exit error
+    - CLI flag definitions MUST NOT pass secret environment variables as default values (such as `flag.String("token", os.Getenv(...), ...)`), reading credentials inside execution logic after flag parsing to prevent usage output leaks
 - **(e) Concurrency**：
     - A goroutine launched without a bounded lifetime or a way for the caller to observe completion is prohibited. `sync.WaitGroup`, a done channel, or `errgroup.Group` MUST be used to make completion observable
     - A `context.Context` MUST be the first parameter of a function which performs I/O, a blocking wait, or spawns a goroutine, named `ctx` in every case, and MUST NOT be stored inside a struct field
@@ -30,6 +37,8 @@
     - `t.Helper()` MUST be called at the top of any test helper function which itself calls `t.Fatalf`/`t.Errorf`. This attributes a reported failure's line number to the caller instead of the helper itself
     - `t.TempDir()` MUST be used for filesystem fixtures in every case. A hardcoded `/tmp` path is prohibited
     - A test MUST assert the exact expected value or an exact substring/format match where feasible, not merely a non-nil error, when the code path under test has more than one distinct failure mode
+    - A Go test function with multi-step fixture setup or more than three sequential `if err != nil` or assertion blocks MUST extract `t.Helper()` helper functions (separating arrange, act, and assert) instead of stacking conditional checks inside one test body
+    - Before reporting a Go checkpoint Green or ready for merge request review, statement coverage on new or modified production files MUST be measured with `go test -coverprofile` and `go tool cover -func`, adding boundary and error-path tests whenever coverage falls below 80%
 - **(h) Package Structure**：
     - `internal/` MUST be used for any package not intended for import outside the module. A dependency cycle between packages is prohibited. A shared type MUST be extracted to a lower-level package instead
     - A file MUST remain close to 300 to 390 lines. A file which grows past the 300 to 390 line range for one cohesive responsibility SHOULD be split into multiple files within the same package by responsibility, not by arbitrary line count

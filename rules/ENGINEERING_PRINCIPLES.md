@@ -42,4 +42,21 @@ On-disk file content is the single source of truth for repository state. Before 
 
 Synthesizing whole-file content from conversation memory clobbers manual user edits and introduces silent working-tree drift.
 
+## Section 8. Complete Toolchain Onboarding
+
+Adding a language runtime, linter, or CI component to a repository MUST include updating `.gitignore` for the build, cache, virtual environment, and coverage artifacts of that toolchain. CI test commands MUST discover tests dynamically and MUST NOT hardcode branch-local file paths that do not exist on the target branch.
+
+Omitting ignore patterns pollutes working trees with untracked tool caches, and hardcoding branch-local paths breaks pipelines on the target branch and on branches without that file.
+
+## Section 9. Pre-Completion Structural Invariants
+
+Before declaring any code, module, or playbook change complete, the system MUST audit four structural invariants:
+
+- **Day-2 Convergence**: Stateful tasks (firewall, routing, binaries, artifacts, cloud-init) MUST handle Day-2 upgrades, additions in valid rule order, removals of stale entries, and cleanup of replaced layouts.
+- **Environment and State Portability**: Tests and shared remote state (`for_each` keys, `terraform_data.input`, `status_trigger`, `replace_triggered_by`) MUST NOT depend on the current Unix username, relative working directory, or machine-local checkout paths (`abspath`, `${path.root}`).
+- **Full-Surface Validation and Input Safety**: Validators, checkers, and templates MUST cover the complete input and emitted key space (cross-sibling collisions, implicit defaults, recursive extensions, conflicting or unknown keys) and MUST reject path traversal and template injection.
+- **Fail-Fast and Cross-Entrypoint Parity**: Destructive operations MUST validate preconditions before mutating state, MUST NOT silently fall back to legacy defaults on error, and refactors MUST synchronize all entrypoints, examples, CLI help, and test messages.
+
+Verifying only Day-1 local happy paths leaves Day-2 lockouts, cross-environment state churn, security gaps, and stale entrypoints undetected until external review.
+
 The PreToolUse hook blocks only statically verifiable actions defined in Section 1 through Section 4 and Section 7. Modifying shared modules requires the phrase `allow generic module` in the prompt. Disabling the hook requires setting `ENGINEERING_PRINCIPLES_HOOK=0`.

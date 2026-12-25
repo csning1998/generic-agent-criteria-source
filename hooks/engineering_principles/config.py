@@ -136,13 +136,16 @@ GREEN_QUESTION_RE = re.compile(
 )
 TEST_RUNNER_CMD_RE = re.compile(
     r"\b(py\.?test|(?:bun(?:\s+run)?|npm|go)\s+test|"
-    r"terraform(?:\s+-chdir=\S+)?\s+test|npx\s+(?:vitest|jest))\b"
+    r"(?:terraform|tofu)(?:\s+-chdir=\S+)?\s+test|"
+    r"ansible-playbook\s+[^\n;&|]*tests/[^\s;&|]+\.ya?ml|"
+    r"npx\s+(?:vitest|jest))\b"
 )
 LINTER_CMD_RE = re.compile(
     r"\b(ruff\s+(?:check|format)|pyright|mypy|flake8|"
     r"eslint|tsc|biome\s+(?:check|lint)|ng\s+lint|"
     r"golangci-lint|go\s+vet|staticcheck|"
-    r"terraform(?:\s+-chdir=\S+)?\s+(?:fmt|validate)|"
+    r"yamllint|ansible-lint|"
+    r"(?:terraform|tofu)(?:\s+-chdir=\S+)?\s+(?:fmt|validate)|"
     r"(?:bun|npm)\s+run\s+(?:lint|check|build|typecheck))\b"
 )
 COMPOSITE_VERIFY_CMD_RE = re.compile(r"(?:^|[;&|/\s])pytest\.sh\b")

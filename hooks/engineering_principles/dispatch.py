@@ -33,6 +33,7 @@ from engineering_principles.payload import load_latest_user_request_record
 from engineering_principles.payload import load_old_text
 from engineering_principles.payload import normalize_event
 from engineering_principles.payload import normalize_tool
+from engineering_principles.selinux_gate import find_selinux_deny_reason
 from engineering_principles.state import is_hook_disabled
 from engineering_principles.state import load_state
 from engineering_principles.state import persist_state
@@ -236,6 +237,10 @@ def intercept_pre_tool_use(payload: dict[str, Any]) -> int:
         return deny(module_reason, exit_code=exit_code)
 
     text = extract_new_text(tool_input_data)
+    selinux_reason = find_selinux_deny_reason(path, text, command_text)
+    if selinux_reason:
+        return deny(selinux_reason, exit_code=exit_code)
+
     before = load_old_text(tool_input_data, path)
     tdd_reason = find_tdd_write_deny_reason(payload, path, text, before=before)
     if tdd_reason:

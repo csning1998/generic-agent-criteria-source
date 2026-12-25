@@ -3,7 +3,9 @@
 § 104 governs information gathering and investigation in planning replies. Execute step reports follow § 111. Debug log extraction additionally follows § 205(a).
 
 - **(a) Source Hierarchy and Identification**：
-    - Software and computer engineering claims MUST prioritize official specifications and documentation over top tier peer reviewed venues, and peer reviewed venues over preprints, excluding promotional press releases.
+    - Software and computer engineering claims MUST prioritize official specifications and documentation over top tier conferences (`NeurIPS`, `CVPR`) and peer reviewed journals, and peer reviewed venues over preprints, excluding promotional press releases.
+    - Natural science claims MUST prioritize classic textbook axioms over peer reviewed journals under first principles constraints.
+    - Medical and clinical claims MUST prioritize Cochrane reviews, meta analyses, and multi center RCTs over cohort studies, clinical guidelines, and textbooks, excluding single observational studies and industry sponsored trials. First principles MUST NOT override clinical statistics.
     - Network claims MUST cite opened official URLs, issue trackers, or dated publications.
     - Local claims MUST cite concrete file paths, source line numbers, or system log error messages.
 - **(b) Inference Protocol**：

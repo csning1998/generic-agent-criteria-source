@@ -38,6 +38,7 @@ Read `~/.grok/skills/modules/shared/write-gate.md`.
     1. A `confirmed` or `partial` thread whose fix passed defaults to `{"do": "resolve"}`.
     2. A `refuted` thread receives no action by default.
     3. Add `"reply"` to a `do` value, or add a `refuted` thread to `actions`, only when the owner asked for a reply on that thread in this turn.
+    4. Every `body` string in `actions` MUST state only the verdict, behavioral disposition, commit SHA, and verification target without chronological step logs or raw diff narration, and MUST wrap code identifiers, file paths, CLI commands, flags, and literal configuration values in inline Markdown backticks, serialized via JSON/Python rather than unescaped shell interpolation.
 7. Set `allow_resolve` to `true` only when the owner asked to resolve in this turn. Set `allow_reply` to `true` only when the owner separately asked to reply in this turn. An ask covering one flag MUST NOT set the other.
 8. Fill `{"project": ..., "mr_iid": ..., "mode": "apply", "allow_reply": ..., "allow_resolve": ..., "actions": [...]}` and call the module.
 9. When the owner later asks to remove a reply this layer posted, call the module's underlying `glab api DELETE` path directly; this module contract does not delete notes.
@@ -67,6 +68,7 @@ Artifact `GitlabMrCommentTriageResult`.
 - [ ] `allow_reply` and `allow_resolve` were each set `true` only after their own explicit ask in this turn
 - [ ] No `refuted` thread was resolved
 - [ ] Lint and validate ran against every file this layer edited before that thread was marked resolved
+- [ ] Every reply body wraps code identifiers, file paths, commands, flags, and literal values in inline Markdown backticks
 
 ## Backtrack Triggers
 

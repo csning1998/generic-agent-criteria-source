@@ -51,6 +51,7 @@ External layers that call these modules are catalog sockets.
     - `skill-layer-inspect-gitlab-mrs`
     - `skill-layer-apply-gitlab-mr-labels`
     - `skill-layer-review-gitlab-mr-comments`
+    - `skill-layer-execute-subphase`
 - Modules
     - `skill-module-inspect-gitlab-mrs`
     - `skill-module-notion-query`
@@ -63,6 +64,7 @@ External layers that call these modules are catalog sockets.
     - `GitlabMrLabelResult`
     - `GitlabMrCommentTriageResult`
     - `GitlabMrDiscussionsResult`
+    - `SubphaseWalkthrough`
 
 Task fill is catalog socket `task-fill`. The entity file sits under that pack `docs_root`. Label mapping tables live in `skill-layer-apply-gitlab-mr-labels`. Verdict evidence and the reply/resolve gate live in `skill-layer-review-gitlab-mr-comments`. `skill-layer-review-gitlab-mr-comments` hands SoC commit batching to `skill-layer-commit-soc`.
 

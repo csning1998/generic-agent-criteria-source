@@ -9,7 +9,7 @@ The criteria repository partitions all specifications across four mutually exclu
 1. `1_model_behavior/`: Model behavior specifications (§ 101 through § 112). This directory defines identity disambiguation, analytical methodology, authorization boundaries, priority management, mandatory halt controls, and verification reporting. The system MUST adhere to these rules by default across all operations.
 2. `2_context/`: Context and scenario specifications (§ 201 through § 205, the `scenarios/` directory, and the `domain/` directory). This directory defines task-specific triggers, skill invocations, semantic request disambiguation, and architectural domain principles. Operations include merge request authoring, review comment triage, commit generation, test-driven development, local mutation, and external writes. Architectural domain principles reside in `2_context/domain/`. Language path glob mappings reside in `2_context/scenarios/languages.md`.
 3. `3_register/`: Register specifications (§ 301 through § 307). This directory defines dialogue register, vocabulary restrictions, general coding standards, code comment lifecycles, prose formatting, and language-agnostic identifier naming. These clauses dictate the professional tone and structural quality of all generated text.
-4. `4_L2-trigger/`: Language-specific specifications (`golang.md`, `typescript.md`, `hcl.md`, `yaml.md`, `markdown.md`, and `ipynb.md`). A file in this directory MUST be loaded only when the matching file extension is detected according to `languages.md`.
+4. `4_L2-trigger/`: Language-specific specifications (`golang.md`, `python.md`, `typescript.md`, `hcl.md`, `yaml.md`, `markdown.md`, and `ipynb.md`). A file in this directory MUST be loaded only when the matching file extension is detected according to `languages.md`.
 
 ## Section 2. Path Patterns and Language Dispatch (Item A. Mutate on Disk)
 
@@ -20,6 +20,7 @@ File path extensions which alter disk contents MUST be dispatched through `2_con
 | `*.md` `*.mdx`                                                                          | markdown    | prose       | `4_L2-trigger/markdown.md`, `3_register/305_Style_and_Markings.md`, `3_register/302_Vocabulary_Prohibitions.md`                                                                                                     |
 | `*.ts` `*.tsx`                                                                          | typescript  | code        | `4_L2-trigger/typescript.md`, `3_register/303_General_Coding_Standards.md`, `3_register/304_Comment_Standards.md`, `3_register/306_Secure_File_Editing_and_Identifier_Naming.md`, `3_register/307_L2_Constraint.md` |
 | `*.go`                                                                                  | go          | code        | `4_L2-trigger/golang.md`, `3_register/303_General_Coding_Standards.md`, `3_register/304_Comment_Standards.md`, `3_register/306_Secure_File_Editing_and_Identifier_Naming.md`, `3_register/307_L2_Constraint.md`     |
+| `*.py`                                                                                  | python      | code        | `4_L2-trigger/python.md`, `3_register/303_General_Coding_Standards.md`, `3_register/304_Comment_Standards.md`, `3_register/306_Secure_File_Editing_and_Identifier_Naming.md`, `3_register/307_L2_Constraint.md`     |
 | `*.tf` `*.hcl` `*.tfvars` `*.tofu` `*.pkrvars.hcl`                                      | hcl         | code        | `4_L2-trigger/hcl.md`, `3_register/303_General_Coding_Standards.md`, `3_register/304_Comment_Standards.md`, `3_register/306_Secure_File_Editing_and_Identifier_Naming.md`, `3_register/307_L2_Constraint.md`        |
 | `*.yaml` `*.yml` `*.j2`                                                                 | yaml        | code        | `4_L2-trigger/yaml.md`, `3_register/303_General_Coding_Standards.md`, `3_register/304_Comment_Standards.md`, `3_register/306_Secure_File_Editing_and_Identifier_Naming.md`, `3_register/307_L2_Constraint.md`       |
 | `**/tests/**` `*_test.py` `*_test.go` `*.test.ts` `*.test.tsx` `*.spec.ts` `*.spec.tsx` | tdd         | test        | `2_context/202_Test_Driven_Development.md`, `1_model_behavior/111_Minimalist_Reporting_and_Verification.md`                                                                                                         |
@@ -89,5 +90,6 @@ Each specification file represents an authoritative, independent source. Duplica
     - `hcl.md`
     - `ipynb.md`
     - `markdown.md`
+    - `python.md`
     - `typescript.md`
     - `yaml.md`

@@ -1,6 +1,6 @@
 # **YAML / Jinja2 (`*.yaml`, `*.yml`, `*.j2`) Specific Standards**
 
-- **(a) Applicable Scope**：Includes Ansible playbooks, roles, `group_vars`, and Jinja2 templates rendered by Ansible
+- **(a) Applicable Scope**：Includes Ansible playbooks, roles, `group_vars`, Jinja2 templates rendered by Ansible, and CI pipeline definitions (for example `.gitlab-ci.yml` and `templates/*.yml`)
 - **(b) Structure**：
     - A document MUST open with `---`
     - 2-space indent is mandatory. Tabs are strictly prohibited
@@ -22,3 +22,7 @@
     - Multi-stage filter pipelines MUST align each leading pipe (`|`) vertically with the expression source column, grouping short terminal filter chains on one line when readability improves
     - Multi-line membership assertions (`in` and `not in`) MUST separate the left operand, the operator, and the parenthesized right-hand block onto distinct lines
     - A secret value rendered into a template MUST NOT be logged; the task which produces it MUST set `no_log: true`
+    - A deferred-Jinja Ansible task sequence MUST reside in a static YAML task file (for example `tasks/*.yaml` or `tests/tasks/*.yaml`) invoked via `ansible.builtin.include_tasks`. Embedding Ansible task YAML wrapped in `{% raw %}...{% endraw %}` inside `ansible.builtin.copy` `content:` or `ansible.builtin.template` to defer Jinja2 evaluation is prohibited, since inline raw blocks bypass `yamllint` and `ansible-lint` and introduce double-rendering defects
+- **(f) CI Pipeline Composition**：
+    - A CI template `include:` entry MUST NOT add a `rules:` restriction (such as limiting a shared core template to `merge_request_event`) unless an explicit technical constraint requires exclusion from default-branch or tag pipelines
+    - When a repository builds and pushes a container image consumed by downstream jobs within the same pipeline, the image build job MUST run in the same or an earlier stage with `needs: []`, and consuming preparation jobs MUST declare `needs:` (with `optional: true` when the build job is conditional) to prevent stale-image races without circular dependencies

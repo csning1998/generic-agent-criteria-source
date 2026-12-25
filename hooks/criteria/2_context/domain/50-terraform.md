@@ -30,7 +30,7 @@ After `use_lockfile` is enabled, the IAM policy MUST also grant `s3:GetObject`, 
 
 2. **Provider Passthrough**. A generic module MAY declare `configuration_aliases`. The caller MUST pass the mapping through `providers = { ... }`. The generic module MUST NOT create its own provider configuration. A one-environment-to-one-alias identity map is forbidden.
 
-3. **Interface**. Module inputs and outputs follow Section 4 of `ENGINEERING_PRINCIPLES.md`. An input MUST use `object({...})` with a complete type. An output MUST be a named map whose keys match the architecture decisions. A scalar such as `variable "service_name"` is forbidden.
+3. **Interface**. Module and layer inputs and outputs follow Section 4 of `ENGINEERING_PRINCIPLES.md`. Inputs MUST be grouped into domain `object({...})` types with complete schemas, and outputs MUST be grouped into named domain objects or maps whose keys match the architecture decisions. Flat scalar sprawl in `variables.tf` or `outputs.tf` (such as `variable "service_name"` or `output "repository_id"`) is forbidden; at most a root foreign-key scalar (such as `project_id`) or a `sensitive = true` secret map MAY remain top-level. When an optional sub-object supports `null`-to-disable semantics, its `optional(object({...}))` declaration MUST omit an inner `{}` default and set the enabled default on the outer variable instead.
 
 ## Section 4. Prohibited Actions
 
@@ -47,6 +47,8 @@ After `use_lockfile` is enabled, the IAM policy MUST also grant `s3:GetObject`, 
 2. **Destructive Changes**. When a plan contains `destroy` or `must be replaced`, Section 7 Item B of `ENGINEERING_PRINCIPLES.md` applies. The executing Agent MUST ask the owner for a separate confirmation. A resource which stores durable data MUST default `prevent_destroy` to true. Turning that flag off MUST be explained in the commit message.
 
 3. **Targeting**. `-target` is allowed only during incident remediation. A regular pipeline MUST NOT pass `-target`. After a targeted run, the same body of work MUST complete one full plan without `-target` and MUST confirm zero changes.
+
+4. **Automated Tests Under § 202**. Behavioral changes to Terraform or OpenTofu configurations MUST include `*.tftest.hcl` tests verified via `terraform test` (or `tofu test`) under § 202, even when the target layer or module initially lacks test files.
 
 ## Section 6. Sensitive Values
 

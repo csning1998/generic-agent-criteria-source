@@ -8,23 +8,23 @@ Grok does not load this file at session start. The SessionStart hook does not in
 
 ### Item A. Determine by Path Pattern
 
-| Path Pattern                                                                           | Sub-doc to Load                       |
-| -------------------------------------------------------------------------------------- | ------------------------------------- |
-| `terraform/**`, `*.tf`, `*.tfvars`, `*.tfstate`, `.terraform.lock.hcl`                 | `50-terraform.md`                     |
-| `ansible/**`, `*.yml` including `hosts:`/`tasks:`, `inventory/**`, `group_vars/**`     | `51-ansible.md`                       |
-| `packer/**`, `*.pkr.hcl`, `Vagrantfile`, `vagrant/**`                                  | `52-packer-vagrant.md`                |
-| `charts/**`, `Chart.yaml`, `kustomization.yaml`, `manifests/**`, `talos/**`            | `60-kubernetes-and-helm.md`           |
-| `Containerfile`, `Dockerfile`, `*.container` (Quadlet), `*.te`/`*.fc` (SELinux policy) | `61-container-runtime-and-selinux.md` |
-| `istio/**`, `Gateway`/`HTTPRoute`/`VirtualService` resources, `consul-connect/**`      | `62-service-mesh-and-network.md`      |
-| `vault/**`, `policies/**`, `keycloak/**`, `*.hcl` including `path "..."`               | `40-identity-and-secrets.md`          |
-| when provider is `google`/`google-workspace`/`aws`/`azurerm`/`azuread`                 | `70-cloud-providers.md`               |
-| when provider is `libvirt`/`vsphere`/`nutanix`, or `*.xml` domain def                  | `71-virtualization-onprem.md`         |
-| `etcd/**`, `patroni/**`, `redis/**`, `minio/**`, `consul/**` on server side            | `80-stateful-and-quorum.md`           |
-| `argocd/**`, `flux/**`, `Application`/`Kustomization` CR, `grafana/**`, `otel*/**`     | `90-gitops-and-observability.md`      |
+| Path Pattern                                                                                                                         | Sub-doc to Load                       |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| `terraform/**`, `*.tf`, `*.tfvars`, `*.tfstate`, `.terraform.lock.hcl`                                                               | `50-terraform.md`                     |
+| `ansible/**`, `*.yml` including `hosts:`/`tasks:`, `inventory/**`, `group_vars/**`                                                   | `51-ansible.md`                       |
+| `packer/**`, `*.pkr.hcl`, `Vagrantfile`, `vagrant/**`                                                                                | `52-packer-vagrant.md`                |
+| `charts/**`, `Chart.yaml`, `kustomization.yaml`, `manifests/**`, `talos/**`                                                          | `60-kubernetes-and-helm.md`           |
+| `Containerfile`, `Dockerfile`, `*.container` (Quadlet), `*.te`/`*.fc` (SELinux policy), `.githooks/*`, `compose.yml`, `compose.yaml` | `61-container-runtime-and-selinux.md` |
+| `istio/**`, `Gateway`/`HTTPRoute`/`VirtualService` resources, `consul-connect/**`                                                    | `62-service-mesh-and-network.md`      |
+| `vault/**`, `policies/**`, `keycloak/**`, `*.hcl` including `path "..."`                                                             | `40-identity-and-secrets.md`          |
+| when provider is `google`/`google-workspace`/`aws`/`azurerm`/`azuread`                                                               | `70-cloud-providers.md`               |
+| when provider is `libvirt`/`vsphere`/`nutanix`, or `*.xml` domain def                                                                | `71-virtualization-onprem.md`         |
+| `etcd/**`, `patroni/**`, `redis/**`, `minio/**`, `consul/**` on server side                                                          | `80-stateful-and-quorum.md`           |
+| `argocd/**`, `flux/**`, `Application`/`Kustomization` CR, `grafana/**`, `otel*/**`                                                   | `90-gitops-and-observability.md`      |
 
 The column titled Sub-doc to Load names the file that the executing Agent MUST open. The PreToolUse hook does not open those files.
 
-1. **Determine by Keyword**. When the owner's prompt contains any of the following terms, the executing Agent MUST open the matching sibling file even if no matching path has been opened yet. The terms are state locking, drift, quorum, split-brain, mTLS, SPIFFE, rootless, Workload Identity, erasure coding, DCS, failover, sealed, and unseal. The UserPromptSubmit hook does not classify work from those terms.
+1. **Determine by Keyword**. When the owner's prompt contains any of the following terms, the executing Agent MUST open the matching sibling file even if no matching path has been opened yet. The terms are state locking, drift, quorum, split-brain, mTLS, SPIFFE, rootless, SELinux, podman, spc_t, chcon, restorecon, EACCES, Workload Identity, erasure coding, DCS, failover, sealed, and unseal. The UserPromptSubmit hook does not classify work from those terms.
 
 2. **Load Only What the Task Hits**. The executing Agent MUST open only the sibling files that the current task hits. The executing Agent MUST NOT preload a stack that the current task does not touch. When the current task hits several sibling files, the executing Agent MAY open those files in the same session. A file-count cap MUST NOT split the current task.
 

@@ -23,6 +23,17 @@ entries:
           - 3_register/304_Comment_Standards.md
           - 3_register/306_Secure_File_Editing_and_Identifier_Naming.md
           - 3_register/307_L2_Constraint.md
+    - id: python
+      medium: code
+      path_glob: ["*.py"]
+      target: 4_L2-trigger/python.md
+      cursor_globs: "**/*.py"
+      load:
+          - 4_L2-trigger/python.md
+          - 3_register/303_General_Coding_Standards.md
+          - 3_register/304_Comment_Standards.md
+          - 3_register/306_Secure_File_Editing_and_Identifier_Naming.md
+          - 3_register/307_L2_Constraint.md
     - id: hcl
       medium: code
       path_glob: ["*.tf", "*.hcl", "*.tfvars", "*.tofu", "*.pkrvars.hcl"]
@@ -77,7 +88,7 @@ The system determines the language criteria from `4_L2-trigger/` and the registe
 
 Output media categories are mutually exclusive and collectively exhaustive. The three media classes are code media, prose media, and notebook media.
 
-Code media covers TypeScript, Go, HCL, and YAML. When writing code media files, the system MUST load the matching language specification from `4_L2-trigger/` and MUST attach the general coding standards from `3_register/` (`303_General_Coding_Standards.md`, `304_Comment_Standards.md`, `306_Secure_File_Editing_and_Identifier_Naming.md`, and `307_L2_Constraint.md`).
+Code media covers TypeScript, Go, Python, HCL, and YAML. When writing code media files, the system MUST load the matching language specification from `4_L2-trigger/` and MUST attach the general coding standards from `3_register/` (`303_General_Coding_Standards.md`, `304_Comment_Standards.md`, `306_Secure_File_Editing_and_Identifier_Naming.md`, and `307_L2_Constraint.md`).
 
 Prose media covers Markdown. When writing prose media files, the system MUST load `4_L2-trigger/markdown.md` and MUST attach technical prose standards (`305_Style_and_Markings.md`). Prose media strictly excludes general coding standards from § 303.
 
@@ -87,6 +98,7 @@ Notebook media covers Jupyter Notebook files. When interacting with `*.ipynb` fi
 
 - TypeScript: Classified as code media. Matching path globs include `*.ts` and `*.tsx`. Target specification is `4_L2-trigger/typescript.md`. Cursor rule glob is `**/*.ts,**/*.tsx`.
 - Go: Classified as code media. Matching path glob is `*.go`. Target specification is `4_L2-trigger/golang.md`. Cursor rule glob is `**/*.go`.
+- Python: Classified as code media. Matching path glob is `*.py`. Target specification is `4_L2-trigger/python.md`. Cursor rule glob is `**/*.py`.
 - HCL: Classified as code media. Matching path globs include `*.tf`, `*.hcl`, `*.tfvars`, `*.tofu`, and `*.pkrvars.hcl`. Target specification is `4_L2-trigger/hcl.md`. Cursor rule glob is `**/*.tf,**/*.hcl,**/*.tfvars,**/*.tofu,**/*.pkrvars.hcl`.
 - YAML: Classified as code media. Matching path globs include `*.yaml`, `*.yml`, and `*.j2`. Target specification is `4_L2-trigger/yaml.md`. Cursor rule glob is `**/*.yaml,**/*.yml,**/*.j2`.
 - Markdown: Classified as prose media. Matching path globs include `*.md` and `*.mdx`. Target specification is `4_L2-trigger/markdown.md`. Cursor rule glob is `**/*.md,**/*.mdx`.

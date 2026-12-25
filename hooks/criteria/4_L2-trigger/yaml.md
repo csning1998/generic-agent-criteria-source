@@ -5,7 +5,7 @@
     - A document MUST open with `---`
     - 2-space indent is mandatory. Tabs are strictly prohibited
     - A list item under a mapping key MUST NOT be additionally indented past the key, per the project's existing `yamllint` configuration
-    - Plain YAML strings SHOULD use single quotes. Double quotes MAY be used when a value contains inner single quotes
+    - Outer YAML scalar strings MUST use single quotes while preserving embedded double quotes inside shell commands and CI `if:` expressions. Double quotes MAY be used on outer YAML scalars only when a value contains inner single quotes or requires YAML escape sequences
     - Lines MUST NOT exceed the repository `yamllint` line-length limit
 - **(c) Naming and Values**：
     - `snake_case` MUST be used for task names' variable references and for role/variable identifiers
@@ -26,3 +26,4 @@
 - **(f) CI Pipeline Composition**：
     - A CI template `include:` entry MUST NOT add a `rules:` restriction (such as limiting a shared core template to `merge_request_event`) unless an explicit technical constraint requires exclusion from default-branch or tag pipelines
     - When a repository builds and pushes a container image consumed by downstream jobs within the same pipeline, the image build job MUST run in the same or an earlier stage with `needs: []`, and consuming preparation jobs MUST declare `needs:` (with `optional: true` when the build job is conditional) to prevent stale-image races without circular dependencies
+    - When modifying user-facing CI review matrices or reviewer declarations (`review_models`, `.gitlab/reviewer.yml` `slots`, or `prompt_file` lenses), the repository `README.md` or linked operator guide MUST be updated in the same change set to state each lens's scope, model, reasoning tier, and selection criteria

@@ -17,7 +17,7 @@ from engineering_principles.module_stateless import extract_shell_write_payloads
 from engineering_principles.module_stateless import find_first_stateful_hit
 from engineering_principles.module_stateless import find_module_stateless_reason
 from engineering_principles.module_stateless import resolve_skill_module_paths
-from engineering_principles.state import load_state
+from engineering_principles.runtime.state import load_state
 
 
 _UUID = "collection://aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"

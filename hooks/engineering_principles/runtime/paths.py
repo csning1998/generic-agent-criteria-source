@@ -6,11 +6,11 @@ import os
 from pathlib import Path
 from pathlib import PurePosixPath
 
-from engineering_principles.config import ARCHITECTURE_STEM_RE
-from engineering_principles.config import BOOTSTRAPPER_NAME_RE
-from engineering_principles.config import GENERIC_MODULE_RE
-from engineering_principles.config import GOVERNED_DIR_PARTS
-from engineering_principles.config import SECRET_MINT_LAYER_RE
+from engineering_principles.runtime.config import ARCHITECTURE_STEM_RE
+from engineering_principles.runtime.config import BOOTSTRAPPER_NAME_RE
+from engineering_principles.runtime.config import GENERIC_MODULE_RE
+from engineering_principles.runtime.config import GOVERNED_DIR_PARTS
+from engineering_principles.runtime.config import SECRET_MINT_LAYER_RE
 from engineering_principles.sql_targets import BUILD_AND_CI_NAMES
 from engineering_principles.sql_targets import BUILD_AND_CI_PREFIXES
 from engineering_principles.sql_targets import CI_DIR_PAIRS

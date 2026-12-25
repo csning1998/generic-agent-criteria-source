@@ -9,22 +9,22 @@ from io import StringIO
 from pathlib import Path
 
 import pytest
-from engineering_principles.config import MUTATING_TOOLS
-from engineering_principles.config import READ_TOOLS
 from engineering_principles.dispatch import intercept_post_tool_use
 from engineering_principles.dispatch import intercept_pre_tool_use
 from engineering_principles.dispatch import intercept_stop
-from engineering_principles.payload import extract_command
-from engineering_principles.payload import extract_file_path
-from engineering_principles.payload import extract_new_text
-from engineering_principles.payload import extract_prompt_text
-from engineering_principles.payload import extract_tool_input
-from engineering_principles.payload import load_old_text
-from engineering_principles.payload import normalize_tool
-from engineering_principles.state import extract_session_id
-from engineering_principles.state import load_state
-from engineering_principles.state import persist_state
-from engineering_principles.state import resolve_workspace_root
+from engineering_principles.runtime.config import MUTATING_TOOLS
+from engineering_principles.runtime.config import READ_TOOLS
+from engineering_principles.runtime.payload import extract_command
+from engineering_principles.runtime.payload import extract_file_path
+from engineering_principles.runtime.payload import extract_new_text
+from engineering_principles.runtime.payload import extract_prompt_text
+from engineering_principles.runtime.payload import extract_tool_input
+from engineering_principles.runtime.payload import load_old_text
+from engineering_principles.runtime.payload import normalize_tool
+from engineering_principles.runtime.state import extract_session_id
+from engineering_principles.runtime.state import load_state
+from engineering_principles.runtime.state import persist_state
+from engineering_principles.runtime.state import resolve_workspace_root
 from engineering_principles.tdd_gate import find_tdd_stop_block_reason
 from engineering_principles.tdd_gate import find_tdd_write_deny_reason
 from engineering_principles.tdd_gate import is_git_dirty_path
@@ -1576,7 +1576,9 @@ def test_load_command_outcome_handles_parallel_tool_calls_offset(
     tmp_path: Path,
 ) -> None:
     """Resolve GENERIC step beyond step_idx+1 when parallel calls occur."""
-    from engineering_principles.payload import load_command_execution_outcome
+    from engineering_principles.runtime.payload import (
+        load_command_execution_outcome,
+    )
 
     transcript = tmp_path / "transcript.jsonl"
     transcript.write_text(
@@ -1638,7 +1640,9 @@ def test_load_command_outcome_matches_specific_parallel_run_command(
     tmp_path: Path,
 ) -> None:
     """Match the specific parallel run_command instead of taking the last."""
-    from engineering_principles.payload import load_command_execution_outcome
+    from engineering_principles.runtime.payload import (
+        load_command_execution_outcome,
+    )
 
     transcript = tmp_path / "transcript.jsonl"
     transcript.write_text(
@@ -1779,7 +1783,9 @@ def test_load_command_outcome_reads_steps_output_when_transcript_unflushed(
     tmp_path: Path,
 ) -> None:
     """Fall back to .system_generated/steps/<idx>/output.txt before flush."""
-    from engineering_principles.payload import load_command_execution_outcome
+    from engineering_principles.runtime.payload import (
+        load_command_execution_outcome,
+    )
 
     sys_gen = tmp_path / ".system_generated"
     logs_dir = sys_gen / "logs"
@@ -2276,7 +2282,7 @@ def test_load_state_migrates_legacy_premature_green_to_idle(
     agy_workspace: Path,
 ) -> None:
     """Legacy state files wedged in premature_green migrate cleanly to idle."""
-    from engineering_principles.state import resolve_state_path
+    from engineering_principles.runtime.state import resolve_state_path
 
     payload = _agy_payload("", {}, workspace_paths=[str(agy_workspace)])
     state_path = resolve_state_path(payload)

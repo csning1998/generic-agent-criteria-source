@@ -18,7 +18,6 @@ KNOWN_PENDING_RENAME = frozenset(
         "deny",
         "allow",
         "deny_cursor_external_write",
-        "block_stop",
     }
 )
 

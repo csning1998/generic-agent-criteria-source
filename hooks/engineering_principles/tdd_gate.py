@@ -16,22 +16,28 @@ from pathlib import Path
 from pathlib import PurePath
 from typing import Any
 
-from engineering_principles.config import COMPOSITE_VERIFY_CMD_RE
-from engineering_principles.config import GREEN_AUTH_RE
-from engineering_principles.config import GREEN_NEGATION_RE
-from engineering_principles.config import GREEN_QUESTION_RE
-from engineering_principles.config import LINTER_CMD_RE
-from engineering_principles.config import MUTATING_TOOLS
-from engineering_principles.config import QUOTED_SPAN_RE
-from engineering_principles.config import TDD_TEST_GLOBS
-from engineering_principles.config import TEST_RUNNER_CMD_RE
-from engineering_principles.payload import extract_command
-from engineering_principles.payload import extract_tool_input
-from engineering_principles.payload import load_command_execution_outcome
-from engineering_principles.payload import load_latest_user_request_record
-from engineering_principles.state import load_state
-from engineering_principles.state import persist_state
-from engineering_principles.state import resolve_workspace_root
+from engineering_principles.runtime.config import COMPOSITE_VERIFY_CMD_RE
+from engineering_principles.runtime.config import GREEN_AUTH_RE
+from engineering_principles.runtime.config import GREEN_NEGATION_RE
+from engineering_principles.runtime.config import GREEN_QUESTION_RE
+from engineering_principles.runtime.config import LINTER_CMD_RE
+from engineering_principles.runtime.config import MUTATING_TOOLS
+from engineering_principles.runtime.config import QUOTED_SPAN_RE
+from engineering_principles.runtime.config import TDD_TEST_GLOBS
+from engineering_principles.runtime.config import TEST_RUNNER_CMD_RE
+from engineering_principles.runtime.payload import extract_command
+from engineering_principles.runtime.payload import extract_tool_edit_pairs
+from engineering_principles.runtime.payload import extract_tool_input
+from engineering_principles.runtime.payload import find_content_edit_pair
+from engineering_principles.runtime.payload import (
+    load_command_execution_outcome,
+)
+from engineering_principles.runtime.payload import (
+    load_latest_user_request_record,
+)
+from engineering_principles.runtime.state import load_state
+from engineering_principles.runtime.state import persist_state
+from engineering_principles.runtime.state import resolve_workspace_root
 
 
 def is_tdd_test_path(path: str) -> bool:
@@ -322,67 +328,6 @@ def is_non_behavioral_edit(path: str, before: str, after: str) -> bool:
     )
 
 
-def _extract_chunk_edit_pairs(chunks: list[Any]) -> list[tuple[str, str]]:
-    """Extract (before, after) pairs from multi-replace chunks."""
-    pairs: list[tuple[str, str]] = []
-    for chunk in chunks:
-        if not isinstance(chunk, dict):
-            continue
-        old = chunk.get("TargetContent") or chunk.get("old_string") or ""
-        new = chunk.get("ReplacementContent") or chunk.get("new_string") or ""
-        if isinstance(old, str) and isinstance(new, str):
-            pairs.append((old, new))
-    return pairs
-
-
-def _find_single_edit_pair(
-    tool_input_data: dict[str, Any],
-) -> tuple[str, str] | None:
-    """Return a single (before, after) pair from block-edit keys."""
-    for old_key, new_key in (
-        ("old_string", "new_string"),
-        ("TargetContent", "ReplacementContent"),
-        ("Target", "Replacement"),
-    ):
-        old_val = tool_input_data.get(old_key)
-        new_val = tool_input_data.get(new_key)
-        if isinstance(old_val, str) or isinstance(new_val, str):
-            return (
-                old_val if isinstance(old_val, str) else "",
-                new_val if isinstance(new_val, str) else "",
-            )
-    return None
-
-
-def _find_content_edit_pair(
-    tool_input_data: dict[str, Any],
-    before_fallback: str,
-) -> tuple[str, str] | None:
-    """Return a (before, after) pair from whole-file content keys."""
-    for content_key in ("content", "contents", "CodeContent", "Content"):
-        val = tool_input_data.get(content_key)
-        if isinstance(val, str):
-            prior = "" if tool_input_data.get("Append") else before_fallback
-            return prior, val
-    return None
-
-
-def _extract_tool_edit_pairs(
-    tool_input_data: dict[str, Any],
-    *,
-    before_fallback: str = "",
-) -> list[tuple[str, str]]:
-    """Extract (before, after) text pairs from a mutating tool payload."""
-    chunks = tool_input_data.get("ReplacementChunks")
-    if isinstance(chunks, list):
-        return _extract_chunk_edit_pairs(chunks)
-    single = _find_single_edit_pair(tool_input_data)
-    if single is not None:
-        return [single]
-    content = _find_content_edit_pair(tool_input_data, before_fallback)
-    return [content] if content is not None else []
-
-
 def _load_file_text(path: str) -> str:
     """Return UTF-8 file contents when path is an existing regular file."""
     try:
@@ -420,14 +365,14 @@ def is_non_behavioral_tool_edit(
     before_fallback: str = "",
 ) -> bool:
     """Return True when all tool edit pairs leave executable tokens intact."""
-    pairs = _extract_tool_edit_pairs(
+    pairs = extract_tool_edit_pairs(
         tool_input_data, before_fallback=before_fallback
     )
     if not pairs:
         return False
     if all(not b and not a for b, a in pairs):
         return False
-    if _find_content_edit_pair(tool_input_data, before_fallback) is None:
+    if find_content_edit_pair(tool_input_data, before_fallback) is None:
         contextual = _derive_contextual_pair(_load_file_text(path), pairs)
         if contextual is not None:
             return is_non_behavioral_edit(path, contextual[0], contextual[1])

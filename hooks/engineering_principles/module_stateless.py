@@ -8,11 +8,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from engineering_principles.config import OLD_TEXT_MAX_BYTES
-from engineering_principles.paths import is_self_path
-from engineering_principles.state import load_state
-from engineering_principles.state import persist_state
-from engineering_principles.state import resolve_workspace_root
+from engineering_principles.runtime.config import OLD_TEXT_MAX_BYTES
+from engineering_principles.runtime.paths import is_self_path
+from engineering_principles.runtime.state import load_state
+from engineering_principles.runtime.state import persist_state
+from engineering_principles.runtime.state import resolve_workspace_root
 
 
 PLACEHOLDER_RE = re.compile(r"<[^>\n]+>")

@@ -7,9 +7,6 @@ from io import StringIO
 from pathlib import Path
 
 import pytest
-from engineering_principles.config import LINTER_CMD_RE
-from engineering_principles.config import OLD_TEXT_MAX_BYTES
-from engineering_principles.config import TEST_RUNNER_CMD_RE
 from engineering_principles.dispatch import intercept_pre_tool_use
 from engineering_principles.dispatch import intercept_session_start
 from engineering_principles.dispatch import intercept_user_prompt
@@ -19,9 +16,12 @@ from engineering_principles.evaluate import record_read
 from engineering_principles.manifest import ManifestError
 from engineering_principles.manifest import find_governing_specifications
 from engineering_principles.manifest import load_planning_manifest
-from engineering_principles.payload import extract_command
-from engineering_principles.payload import load_old_text
-from engineering_principles.state import extract_session_id
+from engineering_principles.runtime.config import LINTER_CMD_RE
+from engineering_principles.runtime.config import OLD_TEXT_MAX_BYTES
+from engineering_principles.runtime.config import TEST_RUNNER_CMD_RE
+from engineering_principles.runtime.payload import extract_command
+from engineering_principles.runtime.payload import load_old_text
+from engineering_principles.runtime.state import extract_session_id
 from engineering_principles.tdd_gate import is_tdd_test_path
 
 

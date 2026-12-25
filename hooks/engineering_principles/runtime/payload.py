@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from engineering_principles.config import OLD_TEXT_MAX_BYTES
+from engineering_principles.runtime.config import OLD_TEXT_MAX_BYTES
 
 
 COMMAND_EXIT_RE = re.compile(r"Command exited with code (\d+)\.")
@@ -418,3 +418,64 @@ def load_command_execution_outcome(
         events, step_idx, target_command
     )
     return _find_candidate_outcome(transcript_path, events, candidates)
+
+
+def extract_chunk_edit_pairs(chunks: list[Any]) -> list[tuple[str, str]]:
+    """Extract (before, after) pairs from multi-replace chunks."""
+    pairs: list[tuple[str, str]] = []
+    for chunk in chunks:
+        if not isinstance(chunk, dict):
+            continue
+        old = chunk.get("TargetContent") or chunk.get("old_string") or ""
+        new = chunk.get("ReplacementContent") or chunk.get("new_string") or ""
+        if isinstance(old, str) and isinstance(new, str):
+            pairs.append((old, new))
+    return pairs
+
+
+def find_single_edit_pair(
+    tool_input_data: dict[str, Any],
+) -> tuple[str, str] | None:
+    """Return a single (before, after) pair from block-edit keys."""
+    for old_key, new_key in (
+        ("old_string", "new_string"),
+        ("TargetContent", "ReplacementContent"),
+        ("Target", "Replacement"),
+    ):
+        old_val = tool_input_data.get(old_key)
+        new_val = tool_input_data.get(new_key)
+        if isinstance(old_val, str) or isinstance(new_val, str):
+            return (
+                old_val if isinstance(old_val, str) else "",
+                new_val if isinstance(new_val, str) else "",
+            )
+    return None
+
+
+def find_content_edit_pair(
+    tool_input_data: dict[str, Any],
+    before_fallback: str,
+) -> tuple[str, str] | None:
+    """Return a (before, after) pair from whole-file content keys."""
+    for content_key in ("content", "contents", "CodeContent", "Content"):
+        val = tool_input_data.get(content_key)
+        if isinstance(val, str):
+            prior = "" if tool_input_data.get("Append") else before_fallback
+            return prior, val
+    return None
+
+
+def extract_tool_edit_pairs(
+    tool_input_data: dict[str, Any],
+    *,
+    before_fallback: str = "",
+) -> list[tuple[str, str]]:
+    """Extract (before, after) text pairs from a mutating tool payload."""
+    chunks = tool_input_data.get("ReplacementChunks")
+    if isinstance(chunks, list):
+        return extract_chunk_edit_pairs(chunks)
+    single = find_single_edit_pair(tool_input_data)
+    if single is not None:
+        return [single]
+    content = find_content_edit_pair(tool_input_data, before_fallback)
+    return [content] if content is not None else []

@@ -85,19 +85,23 @@ def test_generic_leave_still_blocks_product_and_vault(
     payload = _payload(workspace)
     record_leave(payload, "allow generic module")
     module_path = _module_path(workspace)
-    assert "cannot name a product" in (
+    product_reason = (
         find_write_deny_reason(
             payload, module_path, 'name = "harbor-origin/frontend"\n', ""
         )
         or ""
     )
-    assert "vault.production" in (
+    assert "cannot name a product" in product_reason
+    assert "Section 3 Item A.5" in product_reason
+    vault_reason = (
         find_write_deny_reason(
             payload, module_path, "provider = vault.production\n", ""
         )
         or ""
     )
-    assert "Tautological" in (
+    assert "vault.production" in vault_reason
+    assert "Section 3 Item A.4" in vault_reason
+    tautological_reason = (
         find_write_deny_reason(
             payload,
             module_path,
@@ -106,6 +110,8 @@ def test_generic_leave_still_blocks_product_and_vault(
         )
         or ""
     )
+    assert "Tautological" in tautological_reason
+    assert "Section 3 Item A.4" in tautological_reason
 
 
 def test_generic_write_needs_architecture_then_allows(
@@ -166,7 +172,7 @@ def test_guest_debug_and_readonly_commands(workspace: Path) -> None:
     """Read-only guest psql is allowed. Mutating SQL needs leave."""
     payload = _payload(workspace)
     sql = "ssh harbor psql -c 'ALTER USER postgres PASSWORD foo'"
-    assert "Section 3 Item A.5" in (
+    assert "Section 3 Item A.6" in (
         find_write_deny_reason(payload, "", "", sql) or ""
     )
     assert (
@@ -183,7 +189,7 @@ def test_guest_debug_and_readonly_commands(workspace: Path) -> None:
         find_write_deny_reason(payload, "", "", "ssh dbhost psql -c 'select 1'")
         is None
     )
-    assert "Section 3 Item A.5" in (
+    assert "Section 3 Item A.6" in (
         find_write_deny_reason(
             payload, "", "", "psql -c 'ALTER USER postgres PASSWORD foo'"
         )
@@ -211,10 +217,12 @@ def test_legacy_harbor_origin_name_gate(workspace: Path) -> None:
     new_origin = str(
         workspace / "meta-platform/terraform/layers/new-harbor-origin/main.tf"
     )
-    assert "Name gate" in (
+    name_reason = (
         find_write_deny_reason(payload, new_bootstrapper, "locals {}\n", "")
         or ""
     )
+    assert "Name gate" in name_reason
+    assert "Section 3 Item A.5" in name_reason
     assert (
         find_write_deny_reason(
             payload, str(origin_layer / "data.tf"), "locals {}\n", ""
@@ -249,7 +257,7 @@ def test_ansible_and_iac_sql(workspace: Path) -> None:
         )
         is None
     )
-    assert "Section 3 Item A.5" in (
+    assert "Section 3 Item A.6" in (
         find_write_deny_reason(
             payload,
             str(play),
@@ -259,7 +267,7 @@ def test_ansible_and_iac_sql(workspace: Path) -> None:
         )
         or ""
     )
-    assert "Section 3 Item A.5" in (
+    assert "Section 3 Item A.6" in (
         find_write_deny_reason(
             payload,
             str(
@@ -271,7 +279,7 @@ def test_ansible_and_iac_sql(workspace: Path) -> None:
         )
         or ""
     )
-    assert "Section 3 Item A.5" in (
+    assert "Section 3 Item A.6" in (
         find_write_deny_reason(
             payload,
             _layer_path(workspace),
@@ -281,7 +289,7 @@ def test_ansible_and_iac_sql(workspace: Path) -> None:
         or ""
     )
     script = str(workspace / "meta-platform/scripts/fix-db.sh")
-    assert "Section 3 Item A.5" in (
+    assert "Section 3 Item A.6" in (
         find_write_deny_reason(
             payload,
             script,
@@ -392,7 +400,7 @@ def test_mutating_sql_file_denies_target_files(
     """Scripts, SQL files, Makefiles, CI configs, and Dockerfiles deny SQL."""
     payload = _payload(workspace)
     target = workspace / rel_path
-    assert "Section 3 Item A.5" in (
+    assert "Section 3 Item A.6" in (
         find_write_deny_reason(payload, str(target), snippet, "") or ""
     )
 
@@ -405,7 +413,7 @@ def test_mutating_sql_file_cites_only_psql_line_not_echo_above(
     script = workspace / "meta-platform/scripts/grant-check.sh"
     body = "echo 'grant access to reader'\npsql -c 'grant admin to bob'\n"
     reason = find_write_deny_reason(payload, str(script), body, "") or ""
-    assert "Section 3 Item A.5 lines 2." in reason
+    assert "Section 3 Item A.6 lines 2." in reason
 
 
 def test_mutating_sql_file_extensionless_shebang_midfile(
@@ -416,7 +424,7 @@ def test_mutating_sql_file_extensionless_shebang_midfile(
     tool = workspace / "tools/repair-db"
     tool.parent.mkdir(parents=True, exist_ok=True)
     tool.write_text("#!/usr/bin/env bash\necho ok\n", encoding="utf-8")
-    assert "Section 3 Item A.5" in (
+    assert "Section 3 Item A.6" in (
         find_write_deny_reason(
             payload,
             str(tool),
@@ -449,7 +457,7 @@ def test_guest_sql_command_catches_single_word_role_grant(
         "ssh harbor psql -c 'grant admin to bob'",
         'psql -c "REVOKE writer FROM svc"',
     ):
-        assert "Section 3 Item A.5" in (
+        assert "Section 3 Item A.6" in (
             find_write_deny_reason(payload, "", "", cmd) or ""
         )
 
@@ -563,7 +571,7 @@ def test_scoped_leave_and_local_exec(
     assert "Section 3 Item A.2" in (
         find_write_deny_reason(payload, other, "locals {}\n", "") or ""
     )
-    assert "Section 3 Item A.5" in (
+    assert "Section 3 Item A.6" in (
         find_write_deny_reason(
             payload,
             _layer_path(workspace),

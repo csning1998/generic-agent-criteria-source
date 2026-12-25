@@ -5,8 +5,8 @@ from __future__ import annotations
 import re
 
 
-RULE_GENERIC_ENV_AND_PROVIDER = "Section 3 Item A.3"
-RULE_RUNTIME_AND_SQL_SAFETY = "Section 3 Item A.5"
+RULE_GENERIC_ENV_AND_PROVIDER = "Section 3 Item A.4"
+RULE_RUNTIME_AND_SQL_SAFETY = "Section 3 Item A.6"
 
 
 def has_added_match(before: str, after: str, pattern: re.Pattern[str]) -> bool:

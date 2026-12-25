@@ -222,7 +222,7 @@ def find_generic_module_write_reason(
         )
     if has_added_match(before, text, PRODUCT_TOKEN_RE):
         return render_cite(
-            "Section 3 Item A.4",
+            "Section 3 Item A.5",
             text,
             PRODUCT_TOKEN_RE,
             "Generic module still cannot name a product in variables, "
@@ -248,7 +248,7 @@ def find_iac_policy_write_reason(
     """Return deny reason for IaC naming and resource policy violations."""
     if path and is_introduced_bootstrapper_name(path):
         return (
-            "99-hook-contract.md Section 3 Item A.4. Name gate: do not create "
+            "99-hook-contract.md Section 3 Item A.5. Name gate: do not create "
             "a new path that still says bootstrapper. Existing leftover paths "
             "may remain until the planned rename. "
             "Do not rewrite the content to evade this rule."
@@ -259,7 +259,7 @@ def find_iac_policy_write_reason(
         or has_added_match(before, text, VAULT_CREDENTIAL_MODULE_RE)
     ):
         return render_cite(
-            "Section 3 Item A.5 / ENGINEERING_PRINCIPLES Section 3",
+            f"{RULE_RUNTIME_AND_SQL_SAFETY} / ENGINEERING_PRINCIPLES Section 3",
             text,
             RANDOM_PASSWORD_RE
             if RANDOM_PASSWORD_RE.search(text)

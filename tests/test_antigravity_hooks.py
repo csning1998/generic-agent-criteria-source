@@ -25,15 +25,15 @@ from engineering_principles.runtime.state import extract_session_id
 from engineering_principles.runtime.state import load_state
 from engineering_principles.runtime.state import persist_state
 from engineering_principles.runtime.state import resolve_workspace_root
-from engineering_principles.tdd_gate import find_tdd_stop_block_reason
-from engineering_principles.tdd_gate import find_tdd_write_deny_reason
-from engineering_principles.tdd_gate import is_git_dirty_path
-from engineering_principles.tdd_gate import is_non_behavioral_edit
-from engineering_principles.tdd_gate import is_scaffolding_only_text
-from engineering_principles.tdd_gate import is_tdd_production_path
-from engineering_principles.tdd_gate import is_tdd_test_path
-from engineering_principles.tdd_gate import record_tdd_post_tool
-from engineering_principles.tdd_gate import record_tdd_prompt_authorization
+from engineering_principles.tdd.auth import record_tdd_prompt_authorization
+from engineering_principles.tdd.paths import is_git_dirty_path
+from engineering_principles.tdd.paths import is_tdd_production_path
+from engineering_principles.tdd.paths import is_tdd_test_path
+from engineering_principles.tdd.state_machine import find_tdd_stop_block_reason
+from engineering_principles.tdd.state_machine import find_tdd_write_deny_reason
+from engineering_principles.tdd.state_machine import record_tdd_post_tool
+from engineering_principles.tdd.tokens import is_non_behavioral_edit
+from engineering_principles.tdd.tokens import is_scaffolding_only_text
 
 
 def _agy_payload(
@@ -1145,8 +1145,8 @@ def test_record_tdd_green_stage_requires_prod_mutation_before_idle(
 
 def test_record_tdd_test_and_linter_failure_resets_pass_flags() -> None:
     """Subsequent test or linter failure resets green verified flags."""
-    from engineering_principles.tdd_gate import record_tdd_linter
-    from engineering_principles.tdd_gate import record_tdd_test_runner
+    from engineering_principles.tdd.commands import record_tdd_linter
+    from engineering_principles.tdd.commands import record_tdd_test_runner
 
     state = {
         "tdd_stage": "green_authorized",
@@ -1930,7 +1930,9 @@ def test_pending_red_failure_reverts_optimistic_flags_of_unrun_component(
     want_lint: bool,
 ) -> None:
     """A late failure restores the flags the optimistic pass set unrun."""
-    from engineering_principles.tdd_gate import _record_pending_command_failure
+    from engineering_principles.tdd.commands import (
+        _record_pending_command_failure,
+    )
 
     state = {"tdd_stage": "idle", "tdd_lint_verified": True}
     item = {
@@ -1945,7 +1947,9 @@ def test_pending_red_failure_reverts_optimistic_flags_of_unrun_component(
 
 def test_pending_green_test_failure_keeps_later_lint_pass() -> None:
     """A late test failure in green leaves a later linter pass intact."""
-    from engineering_principles.tdd_gate import _record_pending_command_failure
+    from engineering_principles.tdd.commands import (
+        _record_pending_command_failure,
+    )
 
     state = {
         "tdd_stage": "green_authorized",
@@ -1966,7 +1970,7 @@ def test_pending_green_test_failure_keeps_later_lint_pass() -> None:
 
 def test_record_tdd_command_ruff_format_failure_keeps_red_pending() -> None:
     """Format-check failure alone in chained cmd must not verify red tests."""
-    from engineering_principles.tdd_gate import record_tdd_command
+    from engineering_principles.tdd.commands import record_tdd_command
 
     state = {"tdd_stage": "red_pending_verification", "tdd_lint_verified": True}
     changed = record_tdd_command(
@@ -2216,7 +2220,7 @@ def test_record_tdd_post_tool_go_linters_clear_stop_block_in_red_verified(
 
 def test_record_tdd_command_compound_go_vet_and_test_failure() -> None:
     """Compound go vet && go test isolates Go test failure vs vet failure."""
-    from engineering_principles.tdd_gate import record_tdd_command
+    from engineering_principles.tdd.commands import record_tdd_command
 
     red_state = {
         "tdd_stage": "red_pending_verification",

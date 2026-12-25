@@ -50,11 +50,11 @@ from engineering_principles.runtime.state import is_hook_disabled
 from engineering_principles.runtime.state import load_state
 from engineering_principles.runtime.state import persist_state
 from engineering_principles.runtime.state import resolve_workspace_root
-from engineering_principles.tdd_gate import find_tdd_stop_block_reason
-from engineering_principles.tdd_gate import find_tdd_write_deny_reason
-from engineering_principles.tdd_gate import reconcile_tdd_pending_commands
-from engineering_principles.tdd_gate import record_tdd_post_tool
-from engineering_principles.tdd_gate import record_tdd_prompt_authorization
+from engineering_principles.tdd.auth import record_tdd_prompt_authorization
+from engineering_principles.tdd.commands import reconcile_tdd_pending_commands
+from engineering_principles.tdd.state_machine import find_tdd_stop_block_reason
+from engineering_principles.tdd.state_machine import find_tdd_write_deny_reason
+from engineering_principles.tdd.state_machine import record_tdd_post_tool
 
 
 def _derive_chunks_module_text(chunks: list[Any], file_before: str) -> str:

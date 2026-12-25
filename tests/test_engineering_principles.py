@@ -22,7 +22,7 @@ from engineering_principles.runtime.config import TEST_RUNNER_CMD_RE
 from engineering_principles.runtime.payload import extract_command
 from engineering_principles.runtime.payload import load_old_text
 from engineering_principles.runtime.state import extract_session_id
-from engineering_principles.tdd_gate import is_tdd_test_path
+from engineering_principles.tdd.paths import is_tdd_test_path
 
 
 @pytest.fixture

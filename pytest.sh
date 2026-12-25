@@ -59,7 +59,7 @@ else
     scanner=$(SONAR_TOKEN="${sonar_token}" podman create --network host \
         -e SONAR_HOST_URL="${sonar_host_url}" \
         -e SONAR_TOKEN \
-        -e SONAR_SCANNER_OPTS="-Dsonar.projectKey=${sonar_project_key} -Dsonar.projectName=${sonar_project_key} -Dsonar.projectBaseDir=/usr/src -Dsonar.qualitygate.wait=true -Dsonar.sources=hooks,skills,terraform -Dsonar.exclusions=**/.terraform/**,**/__pycache__/**,**/.pytest_cache/**,**/.ruff_cache/**,coverage.xml -Dsonar.tests=tests -Dsonar.test.inclusions=tests/test_*.py -Dsonar.python.coverage.reportPaths=coverage.xml -Dsonar.python.version=3.11,3.12,3.13,3.14" \
+        -e SONAR_SCANNER_OPTS="-Dsonar.projectKey=${sonar_project_key} -Dsonar.projectName=${sonar_project_key} -Dsonar.projectBaseDir=/usr/src -Dsonar.qualitygate.wait=true -Dsonar.sources=hooks,skills,terraform -Dsonar.exclusions=**/.terraform/**,**/__pycache__/**,**/.pytest_cache/**,**/.ruff_cache/**,coverage.xml -Dsonar.tests=tests -Dsonar.test.inclusions=tests/**/test_*.py -Dsonar.python.coverage.reportPaths=coverage.xml -Dsonar.python.version=3.11,3.12,3.13,3.14" \
         "${scanner_image}")
     {
         git ls-files -z --cached --others --exclude-standard -- hooks skills tests terraform sonar-project.properties .gitignore

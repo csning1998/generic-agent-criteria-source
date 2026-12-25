@@ -11,7 +11,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["hooks"]
-include = ["engineering_principles*", "adapter_install*"]
+include = ["engineering_principles*", "adapter_install*", "context_docs*"]
 
 [tool.ruff]
 # Specify the target Python version

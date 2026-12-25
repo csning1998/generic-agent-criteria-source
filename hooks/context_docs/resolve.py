@@ -305,45 +305,42 @@ def resolve_catalog_path(
     return criteria_root / "config" / _CONTEXTS_FILE
 
 
-def _parse_cli_arguments(args: list[str]) -> tuple[Path, str, str] | str:
-    """Return config path, mode, and id, or a usage error."""
-    criteria_root = Path(__file__).resolve().parents[2]
-    config: Path | None = None
-    workspace_root: Path | None = None
-    context_id = ""
-    socket_id = ""
+_CLI_VALUE_FLAGS = frozenset(
+    {"--config", "--context", "--socket", "--workspace-root"}
+)
+
+
+def _extract_cli_flag_values(args: list[str]) -> dict[str, str] | None:
+    """Parse CLI flag-value pairs, returning None on invalid syntax."""
+    values: dict[str, str] = {}
     index = 0
     while index < len(args):
         flag = args[index]
-        needs_value = flag in (
-            "--config",
-            "--context",
-            "--socket",
-            "--workspace-root",
-        )
-        if needs_value and index + 1 >= len(args):
-            return _USAGE
-        if flag == "--config":
-            config = Path(args[index + 1])
-            index += 2
-            continue
-        if flag == "--workspace-root":
-            workspace_root = Path(args[index + 1]).expanduser().resolve()
-            index += 2
-            continue
-        if flag == "--context":
-            context_id = args[index + 1]
-            index += 2
-            continue
-        if flag == "--socket":
-            socket_id = args[index + 1]
-            index += 2
-            continue
+        if flag not in _CLI_VALUE_FLAGS or index + 1 >= len(args):
+            return None
+        values[flag] = args[index + 1]
+        index += 2
+    return values
+
+
+def _parse_cli_arguments(args: list[str]) -> tuple[Path, str, str] | str:
+    """Return config path, mode, and id, or a usage error."""
+    values = _extract_cli_flag_values(args)
+    if values is None:
         return _USAGE
+    context_id = values.get("--context", "")
+    socket_id = values.get("--socket", "")
     if bool(context_id.strip()) == bool(socket_id.strip()):
         return _USAGE
-    if config is None:
-        config = resolve_catalog_path(criteria_root, workspace_root)
+    criteria_root = Path(__file__).resolve().parents[2]
+    raw_ws = values.get("--workspace-root")
+    workspace_root = Path(raw_ws).expanduser().resolve() if raw_ws else None
+    raw_cfg = values.get("--config")
+    config = (
+        Path(raw_cfg)
+        if raw_cfg is not None
+        else resolve_catalog_path(criteria_root, workspace_root)
+    )
     if context_id.strip():
         return config, "context", context_id
     return config, "socket", socket_id

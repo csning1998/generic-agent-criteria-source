@@ -95,55 +95,78 @@ def parse_cursor_scenario(text: str) -> CursorScenario | None:
     )
 
 
+def _record_scenario_row(
+    row: dict[str, object], entries: list[CursorScenario]
+) -> None:
+    """Append a completed CursorScenario row and reset accumulator."""
+    scenario_id = row["id"]
+    globs = row["globs"]
+    load = row["load"]
+    if (
+        isinstance(scenario_id, str)
+        and isinstance(globs, str)
+        and isinstance(load, list)
+        and scenario_id
+        and globs
+        and load
+    ):
+        entries.append(
+            CursorScenario(
+                scenario_id=scenario_id,
+                globs=globs,
+                load=tuple(load),
+            )
+        )
+    row["id"] = None
+    row["globs"] = None
+    row["load"] = []
+    row["in_load"] = False
+
+
+def _record_language_line(
+    stripped: str,
+    row: dict[str, object],
+    entries: list[CursorScenario],
+) -> None:
+    """Update the row accumulator from one stripped frontmatter line."""
+    if stripped.startswith("- id:"):
+        _record_scenario_row(row, entries)
+        row["id"] = stripped.split(":", 1)[1].strip()
+        return
+    if stripped.startswith("cursor_globs:"):
+        match = re.search(r'"([^"]+)"', stripped)
+        if match:
+            row["globs"] = match.group(1)
+        return
+    if stripped == "load:":
+        row["in_load"] = True
+        return
+    if row["in_load"] and stripped.startswith("- "):
+        load = row["load"]
+        if isinstance(load, list):
+            load.append(stripped[2:].strip())
+        return
+    if _KEY_LINE.match(stripped) and not stripped.startswith("- "):
+        row["in_load"] = False
+
+
 def parse_languages_scenarios(text: str) -> list[CursorScenario]:
     """Parse Cursor scenarios from languages.md entries."""
     raw = extract_frontmatter(text)
     if raw is None or "entries:" not in raw:
         return []
     entries: list[CursorScenario] = []
-    current_id: str | None = None
-    current_globs: str | None = None
-    current_load: list[str] = []
-    in_load = False
-
-    def _record_current_entry():
-        nonlocal current_id, current_globs, current_load, in_load
-        if current_id and current_globs and current_load:
-            entries.append(
-                CursorScenario(
-                    scenario_id=current_id,
-                    globs=current_globs,
-                    load=tuple(current_load),
-                )
-            )
-        current_id = None
-        current_globs = None
-        current_load = []
-        in_load = False
-
+    row: dict[str, object] = {
+        "id": None,
+        "globs": None,
+        "load": [],
+        "in_load": False,
+    }
     for line in raw.splitlines():
         stripped = line.strip()
-        if not stripped:
-            continue
-        if stripped.startswith("- id:"):
-            _record_current_entry()
-            current_id = stripped.split(":", 1)[1].strip()
-            continue
-        if stripped.startswith("cursor_globs:"):
-            m = re.search(r'"([^"]+)"', stripped)
-            if m:
-                current_globs = m.group(1)
-            continue
-        if stripped == "load:":
-            in_load = True
-            continue
-        if in_load and stripped.startswith("- "):
-            current_load.append(stripped[2:].strip())
-            continue
-        if _KEY_LINE.match(stripped) and not stripped.startswith("- "):
-            in_load = False
-
-    _record_current_entry()
+        if stripped:
+            _record_language_line(stripped, row, entries)
+    _record_scenario_row(row, entries)
     return entries
 
 

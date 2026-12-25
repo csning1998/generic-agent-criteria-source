@@ -20,15 +20,11 @@ _SELF_REF_RE = re.compile(
 )
 _MAX_COMPLEXITY = 15
 _LEGACY_COMPLEXITY_ALLOWLIST: dict[str, int] = {
-    "hooks/adapter_install/cursor_mdc.py:parse_languages_scenarios": 25,
-    "hooks/adapter_install/install.py:_reconcile_skills_directory": 16,
-    "hooks/adapter_install/install.py:reconcile_spec": 24,
     "hooks/adapters/claude/gate-check.py:_is_tool_name_marker": 21,
     "hooks/adapters/claude/gate-check.py:has_line_commit_no_verify_flag": 39,
     "hooks/adapters/claude/post-write-review.py:_iter_scannable_lines": 24,
     "hooks/adapters/claude/scenario_parser.py:parse_frontmatter": 31,
     "hooks/adapters/claude/scenario_parser.py:parse_languages_entries": 24,
-    "hooks/context_docs/resolve.py:_parse_cli_arguments": 19,
 }
 _COGNITIVE_BRANCH_NODES = (
     ast.If,

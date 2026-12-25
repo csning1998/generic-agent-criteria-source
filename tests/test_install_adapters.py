@@ -325,7 +325,7 @@ def test_reconcile_spec_cleans_up_tmp_on_replace_failure(
     def _boom(*_args, **_kwargs):
         raise RuntimeError("simulated os.replace failure")
 
-    monkeypatch.setattr("adapter_install.install.os.replace", _boom)
+    monkeypatch.setattr("adapter_install.fs_ops.os.replace", _boom)
     with pytest.raises(RuntimeError, match="simulated os.replace failure"):
         reconcile_spec(grok_root, home, spec)
     leaked = [p for p in dest_dir.iterdir() if ".tmp" in p.name]

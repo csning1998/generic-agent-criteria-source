@@ -16,52 +16,73 @@ ARRAY_KEYS = (
 )
 
 
-def parse_frontmatter(path: Path) -> dict:
-    """Parse YAML frontmatter arrays used by criteria scenario files."""
+_KEY_LINE_PATTERN = re.compile(r"^[a-zA-Z_]+:")
+_QUOTED_VALUE_PATTERN = re.compile(r'"([^"]+)"')
+
+
+def _extract_frontmatter_block(path: Path) -> str | None:
+    """Return raw YAML frontmatter between opening fences, or None."""
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---"):
-        return {}
+        return None
     end = text.find("\n---", 3)
     if end == -1:
-        return {}
-    block = text[3:end]
-    data: dict = {
+        return None
+    return text[3:end]
+
+
+def _derive_empty_scenario_entry(entry_id: str | None = None) -> dict:
+    """Return a blank scenario dictionary with default array fields."""
+    entry: dict = {
         "load": [],
         "path_glob": [],
         "command_glob": [],
         "command_prefix": [],
         "readonly_command_glob": [],
     }
-    section = None
+    if entry_id is not None:
+        entry["id"] = entry_id
+    return entry
+
+
+def _record_frontmatter_line(
+    stripped: str, data: dict, section: str | None
+) -> str | None:
+    """Apply one stripped frontmatter line to data and return next section."""
+    if stripped.startswith("id:"):
+        data["id"] = stripped.split(":", 1)[1].strip()
+        return None
+    if stripped == "load:":
+        return "load"
+    matched_key = next(
+        (k for k in ARRAY_KEYS if stripped.startswith(k + ":")), None
+    )
+    if matched_key is not None:
+        rest = stripped[len(matched_key) + 1 :].strip()
+        data[matched_key] = _QUOTED_VALUE_PATTERN.findall(rest)
+        return None if rest.endswith("]") else matched_key
+    if stripped.startswith("- ") and section == "load":
+        data["load"].append(stripped[2:].strip())
+        return section
+    if section in ARRAY_KEYS:
+        data[section].extend(_QUOTED_VALUE_PATTERN.findall(stripped))
+        return None if stripped.endswith("]") else section
+    if _KEY_LINE_PATTERN.match(stripped):
+        return None
+    return section
+
+
+def parse_frontmatter(path: Path) -> dict:
+    """Parse YAML frontmatter arrays used by criteria scenario files."""
+    block = _extract_frontmatter_block(path)
+    if block is None:
+        return {}
+    data = _derive_empty_scenario_entry()
+    section: str | None = None
     for line in block.splitlines():
         stripped = line.strip()
-        if not stripped:
-            continue
-        if stripped.startswith("id:"):
-            data["id"] = stripped.split(":", 1)[1].strip()
-            section = None
-            continue
-        if stripped == "load:":
-            section = "load"
-            continue
-        matched_key = next(
-            (k for k in ARRAY_KEYS if stripped.startswith(k + ":")), None
-        )
-        if matched_key is not None:
-            rest = stripped[len(matched_key) + 1 :].strip()
-            data[matched_key] = re.findall(r'"([^"]+)"', rest)
-            section = None if rest.endswith("]") else matched_key
-            continue
-        if stripped.startswith("- ") and section == "load":
-            data["load"].append(stripped[2:].strip())
-            continue
-        if section in ARRAY_KEYS:
-            data[section].extend(re.findall(r'"([^"]+)"', stripped))
-            if stripped.endswith("]"):
-                section = None
-            continue
-        if re.match(r"^[a-zA-Z_]+:", stripped):
-            section = None
+        if stripped:
+            section = _record_frontmatter_line(stripped, data, section)
     if section in ARRAY_KEYS:
         print(
             f"WARNING: {path} has an unclosed '{section}' array "
@@ -71,59 +92,50 @@ def parse_frontmatter(path: Path) -> dict:
     return data
 
 
+def _record_language_line(
+    stripped: str,
+    current: dict | None,
+    in_load: bool,
+    entries: list[dict],
+) -> tuple[dict | None, bool]:
+    """Advance languages.md parsing state for one stripped line."""
+    if stripped.startswith("- id:"):
+        if current and current.get("id"):
+            entries.append(current)
+        entry_id = stripped.split(":", 1)[1].strip()
+        return _derive_empty_scenario_entry(entry_id), False
+    if current is None:
+        return None, False
+    if stripped.startswith("path_glob:"):
+        rest = stripped.split(":", 1)[1].strip()
+        current["path_glob"] = _QUOTED_VALUE_PATTERN.findall(rest)
+        return current, False
+    if stripped == "load:":
+        return current, True
+    if in_load and stripped.startswith("- "):
+        current["load"].append(stripped[2:].strip())
+        return current, True
+    if not stripped.startswith("- "):
+        return current, False
+    return current, in_load
+
+
 def parse_languages_entries(path: Path) -> list[dict]:
     """Parse entries from languages.md into scenario dictionaries."""
-    text = path.read_text(encoding="utf-8")
-    if not text.startswith("---"):
+    block = _extract_frontmatter_block(path)
+    if block is None:
         return []
-    end = text.find("\n---", 3)
-    if end == -1:
-        return []
-    block = text[3:end]
     entries: list[dict] = []
     current: dict | None = None
     in_load = False
-
-    def _record_current_entry():
-        nonlocal current, in_load
-        if current and current.get("id"):
-            entries.append(current)
-        current = None
-        in_load = False
-
     for line in block.splitlines():
         stripped = line.strip()
-        if not stripped:
-            continue
-        if stripped.startswith("- id:"):
-            _record_current_entry()
-            entry_id = stripped.split(":", 1)[1].strip()
-            current = {
-                "id": entry_id,
-                "load": [],
-                "path_glob": [],
-                "command_glob": [],
-                "command_prefix": [],
-                "readonly_command_glob": [],
-            }
-            continue
-        if current is None:
-            continue
-        if stripped.startswith("path_glob:"):
-            rest = stripped.split(":", 1)[1].strip()
-            current["path_glob"] = re.findall(r'"([^"]+)"', rest)
-            in_load = False
-            continue
-        if stripped == "load:":
-            in_load = True
-            continue
-        if in_load and stripped.startswith("- "):
-            current["load"].append(stripped[2:].strip())
-            continue
-        if not stripped.startswith("- "):
-            in_load = False
-
-    _record_current_entry()
+        if stripped:
+            current, in_load = _record_language_line(
+                stripped, current, in_load, entries
+            )
+    if current and current.get("id"):
+        entries.append(current)
     return entries
 
 

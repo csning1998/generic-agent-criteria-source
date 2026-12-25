@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,9 @@ import pytest
 def _load(name: str, rel_path: str):
     root = Path(__file__).resolve().parent.parent
     path = root / rel_path
+    parent = str(path.parent)
+    if parent not in sys.path:
+        sys.path.insert(0, parent)
     spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load spec for {path}")
@@ -24,9 +28,9 @@ def _load(name: str, rel_path: str):
     return module
 
 
-gate_check = _load("gate_check", "hooks/adapters/claude/gate-check.py")
+gate_check = _load("gate_check", "hooks/adapters/claude/gate_check.py")
 post_write_review = _load(
-    "post_write_review", "hooks/adapters/claude/post-write-review.py"
+    "post_write_review", "hooks/adapters/claude/post_write_review.py"
 )
 
 
@@ -1064,12 +1068,12 @@ def test_intercept_edit_write_denies_ipynb_and_leaves_no_file_on_disk(
 def test_gate_check_deny_and_allow_remain_pretooluse(capsys) -> None:
     """gate-check.py decisions must never contain a PostToolUse event name."""
     with pytest.raises(SystemExit):
-        gate_check.deny("reason")
+        gate_check.emit_deny("reason")
     deny_out = json.loads(capsys.readouterr().out)
     assert deny_out["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
 
     with pytest.raises(SystemExit):
-        gate_check.allow()
+        gate_check.emit_allow()
     allow_out = json.loads(capsys.readouterr().out)
     assert allow_out["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
 

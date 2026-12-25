@@ -23,6 +23,9 @@ BLOCKED_DRIFT_STATUSES = frozenset(
         "skill-name-conflict",
     }
 )
+# Future GitHub Copilot support belongs under a dedicated adapters/copilot/
+# package and .github/hooks/ allow-list prefix without cross-importing other
+# adapters or sharing .claude/settings.json hooks.
 _ALLOWED_PREFIXES = (
     ".agents/",
     ".claude/",
@@ -69,8 +72,28 @@ _STATIC_SPECS: tuple[AdapterSpec, ...] = (
         mode=MODE_COPY,
     ),
     AdapterSpec(
+        source=f"{_CLAUDE_HOOKS_DIR}/gate_check.py",
+        dest=".claude/hooks/gate_check.py",
+        mode=MODE_COPY,
+    ),
+    AdapterSpec(
+        source=f"{_CLAUDE_HOOKS_DIR}/command_guards.py",
+        dest=".claude/hooks/command_guards.py",
+        mode=MODE_COPY,
+    ),
+    AdapterSpec(
         source=f"{_CLAUDE_HOOKS_DIR}/post-write-review.py",
         dest=".claude/hooks/post-write-review.py",
+        mode=MODE_COPY,
+    ),
+    AdapterSpec(
+        source=f"{_CLAUDE_HOOKS_DIR}/post_write_review.py",
+        dest=".claude/hooks/post_write_review.py",
+        mode=MODE_COPY,
+    ),
+    AdapterSpec(
+        source=f"{_CLAUDE_HOOKS_DIR}/register_rules.py",
+        dest=".claude/hooks/register_rules.py",
         mode=MODE_COPY,
     ),
     AdapterSpec(
@@ -84,8 +107,28 @@ _STATIC_SPECS: tuple[AdapterSpec, ...] = (
         mode=MODE_COPY,
     ),
     AdapterSpec(
+        source=f"{_CLAUDE_HOOKS_DIR}/gate_check.py",
+        dest=".cursor/hooks/gate_check.py",
+        mode=MODE_COPY,
+    ),
+    AdapterSpec(
+        source=f"{_CLAUDE_HOOKS_DIR}/command_guards.py",
+        dest=".cursor/hooks/command_guards.py",
+        mode=MODE_COPY,
+    ),
+    AdapterSpec(
         source=f"{_CLAUDE_HOOKS_DIR}/post-write-review.py",
         dest=".cursor/hooks/post-write-review.py",
+        mode=MODE_COPY,
+    ),
+    AdapterSpec(
+        source=f"{_CLAUDE_HOOKS_DIR}/post_write_review.py",
+        dest=".cursor/hooks/post_write_review.py",
+        mode=MODE_COPY,
+    ),
+    AdapterSpec(
+        source=f"{_CLAUDE_HOOKS_DIR}/register_rules.py",
+        dest=".cursor/hooks/register_rules.py",
         mode=MODE_COPY,
     ),
     AdapterSpec(
@@ -99,8 +142,18 @@ _STATIC_SPECS: tuple[AdapterSpec, ...] = (
         mode=MODE_COPY,
     ),
     AdapterSpec(
+        source="hooks/adapters/cursor/stop_output_scan.py",
+        dest=".cursor/hooks/stop_output_scan.py",
+        mode=MODE_COPY,
+    ),
+    AdapterSpec(
         source="hooks/adapters/cursor/skill-module-gate.py",
         dest=".cursor/hooks/skill-module-gate.py",
+        mode=MODE_COPY,
+    ),
+    AdapterSpec(
+        source="hooks/adapters/cursor/skill_module_gate.py",
+        dest=".cursor/hooks/skill_module_gate.py",
         mode=MODE_COPY,
     ),
     AdapterSpec(

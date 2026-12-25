@@ -19,13 +19,7 @@ _SELF_REF_RE = re.compile(
     r"invokes it by name\s*\(\s*`([^`]+)`\s*\)", re.IGNORECASE
 )
 _MAX_COMPLEXITY = 15
-_LEGACY_COMPLEXITY_ALLOWLIST: dict[str, int] = {
-    "hooks/adapters/claude/gate-check.py:_is_tool_name_marker": 21,
-    "hooks/adapters/claude/gate-check.py:has_line_commit_no_verify_flag": 39,
-    "hooks/adapters/claude/post-write-review.py:_iter_scannable_lines": 24,
-    "hooks/adapters/claude/scenario_parser.py:parse_frontmatter": 31,
-    "hooks/adapters/claude/scenario_parser.py:parse_languages_entries": 24,
-}
+_LEGACY_COMPLEXITY_ALLOWLIST: dict[str, int] = {}
 _COGNITIVE_BRANCH_NODES = (
     ast.If,
     ast.For,

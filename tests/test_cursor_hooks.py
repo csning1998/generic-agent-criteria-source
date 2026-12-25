@@ -18,6 +18,9 @@ from adapter_install.install import validate_dest_rel
 def _load(name: str, rel_path: str):
     root = Path(__file__).resolve().parent.parent
     path = root / rel_path
+    parent = str(path.parent)
+    if parent not in sys.path:
+        sys.path.insert(0, parent)
     spec = importlib.util.spec_from_file_location(name, path)
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load spec for {path}")
@@ -26,10 +29,10 @@ def _load(name: str, rel_path: str):
     return module
 
 
-gate_check = _load("cursor_gate_check", "hooks/adapters/claude/gate-check.py")
+gate_check = _load("cursor_gate_check", "hooks/adapters/claude/gate_check.py")
 post_write_review = _load(
     "cursor_post_write_review",
-    "hooks/adapters/claude/post-write-review.py",
+    "hooks/adapters/claude/post_write_review.py",
 )
 
 
@@ -1313,7 +1316,7 @@ def test_stop_output_followup_on_em_dash(
     """Cursor stop follow-up fires when last assistant text has an em dash."""
     stop = _load(
         "cursor_stop_output_scan",
-        "hooks/adapters/cursor/stop-output-scan.py",
+        "hooks/adapters/cursor/stop_output_scan.py",
     )
     transcript = tmp_path / "t.jsonl"
     transcript.write_text(
@@ -1353,7 +1356,7 @@ def test_stop_output_silent_when_clean(
     """Cursor stop remains quiet when the last assistant text is clean."""
     stop = _load(
         "cursor_stop_output_scan_clean",
-        "hooks/adapters/cursor/stop-output-scan.py",
+        "hooks/adapters/cursor/stop_output_scan.py",
     )
     transcript = tmp_path / "t.jsonl"
     transcript.write_text(
@@ -1388,7 +1391,7 @@ def test_stop_output_ignores_non_assistant_transcript_lines(
     """User and tool lines do not become the scanned assistant span."""
     stop = _load(
         "cursor_stop_output_scan_roles",
-        "hooks/adapters/cursor/stop-output-scan.py",
+        "hooks/adapters/cursor/stop_output_scan.py",
     )
     transcript = tmp_path / "t.jsonl"
     lines = [
@@ -1424,7 +1427,7 @@ def test_skill_module_gate_denies_baked_home(
     """Cursor Pre denies a skill-module write that bakes an owner home path."""
     skill = _load(
         "cursor_skill_module_gate",
-        "hooks/adapters/cursor/skill-module-gate.py",
+        "hooks/adapters/cursor/skill_module_gate.py",
     )
     target = tmp_path / "skill-module-demo" / "run.py"
     target.parent.mkdir()
@@ -1454,7 +1457,7 @@ def test_skill_module_gate_allows_unrelated_write(
     """Cursor skill-module gate allows a write outside skill-module paths."""
     skill = _load(
         "cursor_skill_module_gate_allow",
-        "hooks/adapters/cursor/skill-module-gate.py",
+        "hooks/adapters/cursor/skill_module_gate.py",
     )
     target = tmp_path / "src" / "main.py"
     target.parent.mkdir()

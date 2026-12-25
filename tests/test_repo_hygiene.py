@@ -10,8 +10,10 @@ from pathlib import Path
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _CRITERIA_DIR = _REPO_ROOT / "hooks" / "criteria"
 _HOOKS_DIR = _REPO_ROOT / "hooks"
+_SKILLS_DIR = _REPO_ROOT / "skills"
+_PYTHON_SOURCE_ROOTS = (_HOOKS_DIR, _SKILLS_DIR)
 _SKILL_ROOTS = (
-    _REPO_ROOT / "skills",
+    _SKILLS_DIR,
     _REPO_ROOT / "hooks" / "adapters" / "skills",
 )
 _FRONTMATTER_NAME_RE = re.compile(r"^name:\s*(\S+)\s*$", re.MULTILINE)
@@ -19,6 +21,7 @@ _SELF_REF_RE = re.compile(
     r"invokes it by name\s*\(\s*`([^`]+)`\s*\)", re.IGNORECASE
 )
 _MAX_COMPLEXITY = 15
+_MAX_FILE_LINES = 350
 _LEGACY_COMPLEXITY_ALLOWLIST: dict[str, int] = {}
 _COGNITIVE_BRANCH_NODES = (
     ast.If,
@@ -153,4 +156,24 @@ def test_hooks_python_cognitive_complexity_within_limit() -> None:
     offenders: list[str] = []
     for py_path in sorted(_HOOKS_DIR.rglob("*.py")):
         offenders.extend(_find_complex_functions(py_path))
+    assert offenders == []
+
+
+def test_skills_python_cognitive_complexity_within_limit() -> None:
+    """Verify every function under skills/ stays at or below complexity 15."""
+    offenders: list[str] = []
+    for py_path in sorted(_SKILLS_DIR.rglob("*.py")):
+        offenders.extend(_find_complex_functions(py_path))
+    assert offenders == []
+
+
+def test_python_source_file_length_within_limit() -> None:
+    """Verify Python files under hooks/ and skills/ stay within 350 lines."""
+    offenders: list[str] = []
+    for root in _PYTHON_SOURCE_ROOTS:
+        for py_path in sorted(root.rglob("*.py")):
+            line_count = len(py_path.read_text(encoding="utf-8").splitlines())
+            if line_count > _MAX_FILE_LINES:
+                rel = py_path.relative_to(_REPO_ROOT).as_posix()
+                offenders.append(f"{rel} ({line_count} > {_MAX_FILE_LINES})")
     assert offenders == []

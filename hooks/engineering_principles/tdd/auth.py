@@ -10,6 +10,8 @@ from engineering_principles.runtime.config import GREEN_AUTH_RE
 from engineering_principles.runtime.config import GREEN_NEGATION_RE
 from engineering_principles.runtime.config import GREEN_QUESTION_RE
 from engineering_principles.runtime.config import QUOTED_SPAN_RE
+from engineering_principles.runtime.payload import extract_tool_input
+from engineering_principles.runtime.payload import normalize_tool
 from engineering_principles.runtime.state import load_state
 from engineering_principles.runtime.state import persist_state
 from engineering_principles.tdd import KEY_LINT_VERIFIED
@@ -68,3 +70,40 @@ def record_tdd_prompt_authorization(
     state["tdd_consumed_auth_keys"] = consumed[-20:]
     persist_state(payload, state)
     return True
+
+
+def _extract_nested_texts(value: Any) -> list[str]:
+    """Collect string leaves recursively from dicts and lists."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        items: list[str] = []
+        for child in value.values():
+            items.extend(_extract_nested_texts(child))
+        return items
+    if isinstance(value, list):
+        items = []
+        for child in value:
+            items.extend(_extract_nested_texts(child))
+        return items
+    return []
+
+
+def find_ask_question_deny_reason(payload: dict[str, Any]) -> str | None:
+    """Block ask_question attempts to solicit or substitute green auth."""
+    if normalize_tool(payload) != "askquestion":
+        return None
+    state = load_state(payload)
+    stage = str(state.get("tdd_stage") or "idle")
+    if stage not in {STAGE_RED_PENDING, STAGE_RED_VERIFIED}:
+        return None
+    combined = "\n".join(_extract_nested_texts(extract_tool_input(payload)))
+    if not combined:
+        return None
+    if "授權轉綠" in combined or GREEN_AUTH_RE.search(combined):
+        return (
+            "TDD gate (§ 202): ask_question MUST NOT solicit or substitute "
+            "for green authorization. Present failing red test output in "
+            "response prose and wait for explicit chat authorization."
+        )
+    return None

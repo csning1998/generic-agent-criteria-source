@@ -24,6 +24,11 @@ from command_guards import inspect_short_flag_cluster
 from command_guards import is_temp_path
 from command_guards import is_tool_name_marker
 from command_guards import parse_shell_tokens
+from envelope import SESSION_ID_KEY as _SESSION_ID_KEY
+from envelope import TOOL_INPUT_KEY as _TOOL_INPUT_KEY
+from envelope import extract_latest_user_prompt
+from envelope import load_transcript_events
+from envelope import normalize_payload
 from scenario_parser import find_most_specific_scenario
 from scenario_parser import load_scenarios_from_dir
 from scenario_parser import parse_frontmatter
@@ -34,6 +39,7 @@ __all__ = [
     "CURSOR_MCP_WRITE_MARKERS",
     "HARD_DENY_COMMAND_SUBSTRINGS",
     "TEMP_DIRECTORIES",
+    "extract_latest_user_prompt",
     "find_most_specific_scenario",
     "has_commit_no_verify_flag",
     "has_git_hook_bypass",
@@ -44,6 +50,8 @@ __all__ = [
     "inspect_short_flag_cluster",
     "is_temp_path",
     "load_scenarios",
+    "load_transcript_events",
+    "normalize_payload",
     "parse_frontmatter",
     "parse_languages_entries",
     "parse_shell_tokens",
@@ -67,8 +75,6 @@ EXEC_PHRASES = (
 WRITE_TOOLS = frozenset({"Edit", "Write", "StrReplace", "TabWrite"})
 SHELL_TOOLS = frozenset({"Bash", "Shell"})
 _HOOK_OUTPUT_KEY = "hookSpecificOutput"
-_TOOL_INPUT_KEY = "tool_input"
-_SESSION_ID_KEY = "session_id"
 
 
 def load_scenarios() -> list[dict]:
@@ -144,58 +150,6 @@ def record_surfaced_scenario(session_id: str, scenario_id: str) -> None:
     resolve_marker_path(session_id, scenario_id).touch(
         mode=0o600, exist_ok=True
     )
-
-
-def load_transcript_events(transcript_path: str) -> list[dict]:
-    """Load JSON objects from a Claude Code transcript file."""
-    if not transcript_path:
-        return []
-    path = Path(transcript_path)
-    if not path.is_file():
-        return []
-    events: list[dict] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(event, dict):
-            events.append(event)
-    return events
-
-
-def extract_latest_user_prompt(events: list[dict]) -> str:
-    """Extract and aggregate all user-attributable text within the turn."""
-    buffer: list[str] = []
-    for event in events:
-        if event.get("type") != "user":
-            continue
-        content = event.get("message", {}).get("content")
-        if isinstance(content, str):
-            buffer = [content]
-            continue
-        if not isinstance(content, list):
-            continue
-        has_real_text = any(
-            isinstance(b, dict) and b.get("type") != "tool_result"
-            for b in content
-        )
-        piece = "".join(_extract_block_text(block) for block in content)
-        buffer = [piece] if has_real_text else buffer + [piece]
-    return "".join(buffer)
-
-
-def _extract_block_text(block: object) -> str:
-    if not isinstance(block, dict):
-        return ""
-    if block.get("type") == "tool_result":
-        inner = block.get("content")
-        if isinstance(inner, str):
-            return inner
-        if isinstance(inner, list):
-            return "".join(_extract_block_text(b) for b in inner)
-        return ""
-    return block.get("text", "")
 
 
 # Additional harnesses such as GitHub Copilot belong in a separate adapter
@@ -373,45 +327,6 @@ def intercept_bash(payload: dict, scenarios: list[dict]) -> None:
     if meta is None:
         emit_allow()
     enforce_scenario_context_injection(session_id, meta)
-
-
-def normalize_payload(raw: dict) -> dict:
-    """Map Claude and Cursor PreToolUse envelopes onto one field set."""
-    tool_name = str(
-        raw.get("tool_name") or raw.get("toolName") or raw.get("tool") or ""
-    )
-    session_id = str(
-        raw.get(_SESSION_ID_KEY)
-        or raw.get("conversation_id")
-        or raw.get("conversationId")
-        or "unknown"
-    )
-    tool_input = raw.get(_TOOL_INPUT_KEY) or raw.get("arguments") or {}
-    if not isinstance(tool_input, dict):
-        tool_input = {}
-    path = (
-        tool_input.get("file_path")
-        or tool_input.get("path")
-        or tool_input.get("filePath")
-        or ""
-    )
-    content = tool_input.get("content")
-    if not isinstance(content, str):
-        contents = tool_input.get("contents")
-        content = contents if isinstance(contents, str) else ""
-    command_text = tool_input.get("command") or raw.get("command") or ""
-    normalized_input = dict(tool_input)
-    if path:
-        normalized_input["file_path"] = str(path)
-    if content:
-        normalized_input["content"] = content
-    if isinstance(command_text, str) and command_text:
-        normalized_input["command"] = command_text
-    mapped = dict(raw)
-    mapped["tool_name"] = tool_name
-    mapped[_SESSION_ID_KEY] = session_id
-    mapped[_TOOL_INPUT_KEY] = normalized_input
-    return mapped
 
 
 def main() -> None:

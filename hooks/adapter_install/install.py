@@ -6,22 +6,45 @@ import argparse
 from pathlib import Path
 
 from context_docs.resolve import resolve_catalog_path
-from context_docs.resolve import resolve_catalog_skill_sources
 
 from adapter_install.fs_ops import clear_replaceable_tree
 from adapter_install.fs_ops import is_dest_parent_under_home
 from adapter_install.fs_ops import is_directory_trees_identical
-from adapter_install.fs_ops import is_identical_entry
-from adapter_install.fs_ops import is_symlink_target
 from adapter_install.fs_ops import load_file_bytes
 from adapter_install.fs_ops import persist_atomic_copy
 from adapter_install.fs_ops import provision_dest_parents
-from adapter_install.fs_ops import reconcile_skill_entry
 from adapter_install.fs_ops import reconcile_symlink_target
 from adapter_install.fs_ops import render_expected_payload
+from adapter_install.skills_sync import STATUS_APPLIED as _STATUS_APPLIED
+from adapter_install.skills_sync import (
+    STATUS_COLLAPSED_SYMLINK as _STATUS_COLLAPSED_SYMLINK,
+)
+from adapter_install.skills_sync import STATUS_INCOMPLETE as _STATUS_INCOMPLETE
+from adapter_install.skills_sync import STATUS_MISSING as _STATUS_MISSING
+from adapter_install.skills_sync import STATUS_OK as _STATUS_OK
+from adapter_install.skills_sync import (
+    STATUS_REGULAR_DIFFERS as _STATUS_REGULAR_DIFFERS,
+)
+from adapter_install.skills_sync import (
+    STATUS_REGULAR_SAME as _STATUS_REGULAR_SAME,
+)
+from adapter_install.skills_sync import STATUS_SKIPPED as _STATUS_SKIPPED
+from adapter_install.skills_sync import (
+    STATUS_SOURCE_MISSING as _STATUS_SOURCE_MISSING,
+)
+from adapter_install.skills_sync import (
+    STATUS_UNEXPECTED_TYPE as _STATUS_UNEXPECTED_TYPE,
+)
+from adapter_install.skills_sync import (
+    inspect_skills_directory as _inspect_skills_directory,
+)
+from adapter_install.skills_sync import (
+    is_skills_directory_spec as _is_skills_directory_spec,
+)
+from adapter_install.skills_sync import (
+    reconcile_skills_directory as _reconcile_skills_directory,
+)
 from adapter_install.specs import BLOCKED_DRIFT_STATUSES
-from adapter_install.specs import DEST_GEMINI_SKILLS
-from adapter_install.specs import DEST_GROK_SKILLS
 from adapter_install.specs import MODE_COPY
 from adapter_install.specs import MODE_CURSOR_MDC
 from adapter_install.specs import MODE_SYMLINK
@@ -58,25 +81,7 @@ __all__ = [
     "validate_dest_rel",
 ]
 
-_STATUS_OK = "ok"
-_STATUS_MISSING = "missing"
-_STATUS_INCOMPLETE = "incomplete"
-_STATUS_COLLAPSED_SYMLINK = "collapsed-symlink"
-_STATUS_REGULAR_SAME = "regular-same"
-_STATUS_REGULAR_DIFFERS = "regular-differs"
-_STATUS_SOURCE_MISSING = "source-missing"
 _STATUS_DEST_ESCAPES = "dest-escapes"
-_STATUS_UNEXPECTED_TYPE = "unexpected-type"
-_STATUS_SKIPPED = "skipped"
-_STATUS_APPLIED = "applied"
-_SKILLS_APPLYABLE_STATUSES = frozenset(
-    {
-        _STATUS_MISSING,
-        _STATUS_INCOMPLETE,
-        _STATUS_COLLAPSED_SYMLINK,
-        _STATUS_REGULAR_SAME,
-    }
-)
 _clear_replaceable_tree = clear_replaceable_tree
 
 
@@ -150,7 +155,9 @@ def inspect_spec_drift(grok_root: Path, home: Path, spec: AdapterSpec) -> str:
     if not is_dest_parent_under_home(home, dest):
         return _STATUS_DEST_ESCAPES
     if _is_skills_directory_spec(spec):
-        return _inspect_skills_directory(grok_root, home, dest_rel=spec.dest)
+        return _inspect_skills_directory(
+            grok_root, home, resolve_catalog_path, dest_rel=spec.dest
+        )
     state = inspect_dest_drift(
         dest,
         source,
@@ -175,129 +182,6 @@ def _is_applyable(state: str) -> bool:
         _STATUS_REGULAR_SAME,
         "copy-differs",
     )
-
-
-def _is_skills_directory_spec(spec: AdapterSpec) -> bool:
-    """Return True for the per-skill link directory."""
-    return spec.source == "skills" and spec.dest in (
-        DEST_GROK_SKILLS,
-        DEST_GEMINI_SKILLS,
-    )
-
-
-def _resolve_skill_links(grok_root: Path, home: Path) -> dict[str, Path] | str:
-    """Return link name to source path, or an error string."""
-    skills = grok_root / "skills"
-    links = {child.name: child.resolve() for child in skills.iterdir()}
-    catalog = resolve_catalog_path(grok_root)
-    extra = resolve_catalog_skill_sources(catalog)
-    if isinstance(extra, str):
-        return extra
-    for name, source in extra.items():
-        previous = links.get(name)
-        if previous is not None and previous != source:
-            return f"skill name collision: {name}"
-        links[name] = source
-    return links
-
-
-def _find_expected_links_error(expected: str) -> str:
-    """Return drift status token for an expected links error string."""
-    if expected.startswith("skill name collision:"):
-        return "skill-name-conflict"
-    if expected == _STATUS_SOURCE_MISSING:
-        return _STATUS_SOURCE_MISSING
-    return _STATUS_UNEXPECTED_TYPE
-
-
-def _find_skills_container_error(dest: Path) -> str | None:
-    """Return drift status when dest is not a usable directory."""
-    if dest.is_symlink():
-        return _STATUS_COLLAPSED_SYMLINK
-    if not dest.exists():
-        return _STATUS_MISSING
-    if not dest.is_dir():
-        return _STATUS_UNEXPECTED_TYPE
-    return None
-
-
-def _find_skill_child_drift(
-    child: Path, source: Path, is_present: bool
-) -> tuple[str, bool]:
-    """Return (drift_status, needs_link) for a single expected skill."""
-    if not is_present:
-        return (_STATUS_OK, True)
-    if is_symlink_target(child, source):
-        return (_STATUS_OK, False)
-    if child.is_symlink():
-        return (_STATUS_REGULAR_DIFFERS, False)
-    if is_identical_entry(child, source):
-        return (_STATUS_OK, True)
-    return (_STATUS_REGULAR_DIFFERS, False)
-
-
-def _inspect_skills_directory(
-    grok_root: Path, home: Path, dest_rel: str = DEST_GROK_SKILLS
-) -> str:
-    """Return drift for a skills directory as one symlink per skill."""
-    expected = _resolve_skill_links(grok_root, home)
-    if isinstance(expected, str):
-        return _find_expected_links_error(expected)
-    dest = home.joinpath(*Path(dest_rel).parts)
-    container_error = _find_skills_container_error(dest)
-    if container_error is not None:
-        return container_error
-    present = {child.name for child in dest.iterdir()}
-    if dest_rel == DEST_GROK_SKILLS and (present - expected.keys()):
-        return _STATUS_REGULAR_DIFFERS
-    needs_link = False
-    for name, source in expected.items():
-        child = dest / name
-        drift, req_link = _find_skill_child_drift(
-            child, source, name in present
-        )
-        if drift != _STATUS_OK:
-            return drift
-        if req_link:
-            needs_link = True
-    if needs_link:
-        return _STATUS_INCOMPLETE
-    return _STATUS_OK
-
-
-def _provision_skills_directory(dest: Path) -> str | None:
-    """Establish dest as a real directory, returning an error token if not."""
-    if dest.is_symlink():
-        dest.unlink()
-    if not dest.exists():
-        dest.mkdir(parents=True)
-    if not dest.is_dir():
-        return _STATUS_UNEXPECTED_TYPE
-    return None
-
-
-def _reconcile_skills_directory(
-    grok_root: Path, home: Path, dest_rel: str = DEST_GROK_SKILLS
-) -> str:
-    """Create one symlink per skill. Leave unexpected names in place."""
-    state = _inspect_skills_directory(grok_root, home, dest_rel=dest_rel)
-    if state == _STATUS_OK:
-        return _STATUS_SKIPPED
-    if state not in _SKILLS_APPLYABLE_STATUSES:
-        return state
-    expected = _resolve_skill_links(grok_root, home)
-    if isinstance(expected, str):
-        return state
-    dest = home.joinpath(*Path(dest_rel).parts)
-    container_error = _provision_skills_directory(dest)
-    if container_error is not None:
-        return container_error
-    for name, source in expected.items():
-        child = dest / name
-        if is_symlink_target(child, source):
-            continue
-        reconcile_skill_entry(child, source)
-    return _STATUS_APPLIED
 
 
 def _resolve_spec_state_status(
@@ -332,7 +216,9 @@ def reconcile_spec(grok_root: Path, home: Path, spec: AdapterSpec) -> str:
     if not is_dest_parent_under_home(home, dest):
         return _STATUS_DEST_ESCAPES
     if _is_skills_directory_spec(spec):
-        return _reconcile_skills_directory(grok_root, home, dest_rel=spec.dest)
+        return _reconcile_skills_directory(
+            grok_root, home, resolve_catalog_path, dest_rel=spec.dest
+        )
     early_status = _resolve_spec_state_status(dest, source, spec, grok_root)
     if early_status is not None:
         return early_status

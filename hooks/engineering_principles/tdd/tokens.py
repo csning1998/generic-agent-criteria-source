@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import ast
 import io
-import re
 import textwrap
 import tokenize
 from collections.abc import Callable
@@ -13,6 +12,7 @@ from typing import Any
 
 from engineering_principles.runtime.payload import extract_tool_edit_pairs
 from engineering_principles.runtime.payload import find_content_edit_pair
+from engineering_principles.tdd.scaffolding import is_scaffolding_text
 
 
 def _find_string_literal_end(
@@ -197,6 +197,19 @@ def _extract_hash_comment_stripped_tokens(text: str) -> str:
     )
 
 
+_SKIP_TOKEN_TYPES = frozenset(
+    {
+        tokenize.COMMENT,
+        tokenize.NL,
+        tokenize.NEWLINE,
+        tokenize.INDENT,
+        tokenize.DEDENT,
+        tokenize.ENCODING,
+        tokenize.ENDMARKER,
+    }
+)
+
+
 def _extract_python_code_tokens(text: str) -> str:
     """Normalize Python code by stripping comments, docstrings, and format."""
     dedented = textwrap.dedent(text)
@@ -208,20 +221,11 @@ def _extract_python_code_tokens(text: str) -> str:
         _derive_ast_without_docstrings(tree, dedented)
         return ast.dump(tree, include_attributes=False)
 
-    skip_types = {
-        tokenize.COMMENT,
-        tokenize.NL,
-        tokenize.NEWLINE,
-        tokenize.INDENT,
-        tokenize.DEDENT,
-        tokenize.ENCODING,
-        tokenize.ENDMARKER,
-    }
     try:
         tokens = [
             f"{tok.type}:{tok.string}"
             for tok in tokenize.generate_tokens(io.StringIO(dedented).readline)
-            if tok.type not in skip_types
+            if tok.type not in _SKIP_TOKEN_TYPES
         ]
         return " ".join(tokens)
     except tokenize.TokenError:
@@ -302,51 +306,13 @@ def is_non_behavioral_tool_edit(
     return all(is_non_behavioral_edit(path, b, a) for b, a in pairs)
 
 
-def _is_behavioral_ast_node(node: ast.AST) -> bool:
-    """Return True if an AST node represents control flow or logic."""
-    if isinstance(
-        node,
-        (ast.If, ast.IfExp, ast.For, ast.AsyncFor, ast.While, ast.Match),
-    ):
-        return True
-    if isinstance(node, ast.Return) and node.value is not None:
-        return True
-    return isinstance(node, ast.Assign) and isinstance(
-        node.value, (ast.BinOp, ast.Call)
-    )
-
-
-def _extract_scaffolding_probe_tokens(clean: str, is_c_style: bool) -> str:
-    """Strip comments and string literals for unparseable text fragments."""
-    if is_c_style or "//" in clean or "/*" in clean:
-        return _extract_c_style_code_tokens(clean, keep_strings=False)
-    return _extract_comment_stripped_tokens(
-        clean,
-        find_comment=_find_hash_comment_end,
-        quotes=frozenset({'"', "'"}),
-        extract_string=lambda t, i, q: (
-            '""',
-            _find_python_string_end(t, i, q),
-        ),
-    )
-
-
 def is_scaffolding_only_text(text: str, *, path: str = "") -> bool:
     """Return True if text only contains stubs or type declarations."""
-    clean = text.strip()
-    if not clean:
-        return True
-    c_style_suffixes = {".go", ".ts", ".tsx", ".js", ".jsx"}
-    is_c_style = bool(path and Path(path).suffix.lower() in c_style_suffixes)
-    if not is_c_style:
-        try:
-            tree = ast.parse(textwrap.dedent(clean))
-            return not any(
-                _is_behavioral_ast_node(node) for node in ast.walk(tree)
-            )
-        except SyntaxError:
-            pass
-    stripped = _extract_scaffolding_probe_tokens(clean, is_c_style)
-    if re.search(r"\b(if|elif|while|for|match|case|switch)\b", stripped):
-        return False
-    return not re.search(r"\breturn\s+[^\n#]+", stripped)
+    return is_scaffolding_text(
+        text,
+        path=path,
+        strip_c_style=_extract_c_style_code_tokens,
+        strip_hash=_extract_comment_stripped_tokens,
+        find_hash_end=_find_hash_comment_end,
+        find_py_string_end=_find_python_string_end,
+    )

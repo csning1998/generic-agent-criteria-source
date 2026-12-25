@@ -8,11 +8,39 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from engineering_principles.gates.stateless_shell import ECHO_RE
+from engineering_principles.gates.stateless_shell import HEREDOC_RE
+from engineering_principles.gates.stateless_shell import PATH_TOKEN_RE
+from engineering_principles.gates.stateless_shell import PRINTF_RE
+from engineering_principles.gates.stateless_shell import SEGMENT_SPLIT_RE
+from engineering_principles.gates.stateless_shell import WRITE_TARGET_RE
+from engineering_principles.gates.stateless_shell import extract_heredoc_bodies
+from engineering_principles.gates.stateless_shell import (
+    extract_shell_write_payloads,
+)
+from engineering_principles.gates.stateless_shell import (
+    extract_shell_write_targets,
+)
+from engineering_principles.gates.stateless_shell import is_skill_module_path
 from engineering_principles.runtime.config import OLD_TEXT_MAX_BYTES
 from engineering_principles.runtime.paths import is_self_path
 from engineering_principles.runtime.state import load_state
 from engineering_principles.runtime.state import persist_state
 from engineering_principles.runtime.state import resolve_workspace_root
+
+
+__all__ = [
+    "ECHO_RE",
+    "HEREDOC_RE",
+    "PATH_TOKEN_RE",
+    "PRINTF_RE",
+    "SEGMENT_SPLIT_RE",
+    "WRITE_TARGET_RE",
+    "extract_heredoc_bodies",
+    "extract_shell_write_payloads",
+    "extract_shell_write_targets",
+    "is_skill_module_path",
+]
 
 
 PLACEHOLDER_RE = re.compile(r"<[^>\n]+>")
@@ -39,32 +67,12 @@ TABLE_KEYS = frozenset(
     }
 )
 SCHEMA_KEYS = frozenset({"pattern", "label"})
-WRITE_TARGET_RE = re.compile(
-    r"(?:>>?|tee(?:\s+-a)?)\s+"
-    r"(?:'([^']+)'|\"([^\"]+)\"|([^\s;|&]+))"
-)
-# The scan runs in linear time because the body excludes the redirect and
-# pipe characters. Callers strip the whitespace.
-ECHO_RE = re.compile(r"^\s*echo(?:\s+-[neE]+)*\s(?P<body>[^>|]*)(?:>>?|\|)")
-PRINTF_RE = re.compile(r"^\s*printf\s(?P<body>[^>|]*)(?:>>?|\|)")
-HEREDOC_RE = re.compile(
-    r"<<[-]?(['\"]?)(\w+)\1\n(.*?)(?:\n\2)(?:\n|$)",
-    re.DOTALL,
-)
-PATH_TOKEN_RE = re.compile(r"'([^']*)'|\"([^\"]*)\"|([^\s;|&]+)")
-SEGMENT_SPLIT_RE = re.compile(r"&&|\|\||[\n;]")
 DENY_MESSAGE = (
     "skill-module contract: a module MUST be stateless. "
     "Remove baked identifier ({hit}). "
     "Collection IDs, group paths, mapping tables, and home paths "
     "belong in the layer JSON."
 )
-
-
-def is_skill_module_path(path: str) -> bool:
-    """Return True when the path is under a skill-module directory."""
-    posix = path.replace("\\", "/")
-    return "/skill-module-" in posix or posix.startswith("skill-module-")
 
 
 def _normalize_stripped(text: str) -> str:
@@ -190,116 +198,6 @@ def derive_composed_module_text(
     if new_string:
         return new_string
     return ""
-
-
-def _extract_path_token(match: re.Match[str]) -> str:
-    """Return the captured path token from a PATH_TOKEN_RE match."""
-    return match.group(1) or match.group(2) or match.group(3) or ""
-
-
-def _extract_tokens(text: str) -> list[str]:
-    """Return quoted or bare tokens from a shell fragment."""
-    return [
-        _extract_path_token(match)
-        for match in PATH_TOKEN_RE.finditer(text or "")
-    ]
-
-
-def _has_sed_in_place(body: str) -> bool:
-    """Return True when sed tokens include an -i flag."""
-    return any(
-        item == "-i" or item.startswith("-i") for item in _extract_tokens(body)
-    )
-
-
-def _extract_shell_segments(command: str) -> list[str]:
-    """Split a command on &&, ||, semicolons, and newlines."""
-    return [
-        part.strip()
-        for part in SEGMENT_SPLIT_RE.split(command or "")
-        if part.strip()
-    ]
-
-
-def _extract_positional_args(tokens: list[str]) -> list[str]:
-    """Return tokens after the command name, skipping short options."""
-    return [item for item in tokens[1:] if not item.startswith("-")]
-
-
-def extract_heredoc_bodies(command: str) -> list[str]:
-    """Return heredoc bodies from a shell command."""
-    return [match.group(3) for match in HEREDOC_RE.finditer(command or "")]
-
-
-def _extract_regex_body(pattern: re.Pattern[str], segment: str) -> list[str]:
-    """Return stripped body group when pattern matches a shell segment."""
-    match = pattern.search(segment)
-    if not match:
-        return []
-    body = match.group("body").strip()
-    return [body] if body else []
-
-
-def _extract_segment_write_payloads(segment: str) -> list[str]:
-    """Return prospective written text extracted from one shell segment."""
-    tokens = _extract_tokens(segment)
-    if not tokens:
-        return []
-    head = tokens[0]
-    if head == "echo":
-        return _extract_regex_body(ECHO_RE, segment)
-    if head == "printf":
-        return _extract_regex_body(PRINTF_RE, segment)
-    if head == "sed" and _has_sed_in_place(segment):
-        args = _extract_positional_args(tokens)
-        return args[:-1] if len(args) >= 2 else []
-    return []
-
-
-def extract_shell_write_payloads(command: str) -> list[str]:
-    """Return text a shell write would put on disk."""
-    blobs = extract_heredoc_bodies(command)
-    for segment in _extract_shell_segments(command):
-        blobs.extend(_extract_segment_write_payloads(segment))
-    return blobs
-
-
-def _extract_redirect_targets(command: str) -> list[str]:
-    """Return raw targets following shell redirection or tee operators."""
-    return [
-        match.group(1) or match.group(2) or match.group(3) or ""
-        for match in WRITE_TARGET_RE.finditer(command or "")
-    ]
-
-
-def _extract_command_dest_targets(segment: str) -> str | None:
-    """Return destination argument for cp, mv, or in-place sed segments."""
-    tokens = _extract_tokens(segment)
-    if not tokens:
-        return None
-    head = tokens[0]
-    args = _extract_positional_args(tokens)
-    if not args:
-        return None
-    if head in {"cp", "mv"}:
-        return args[-1]
-    if head == "sed" and _has_sed_in_place(segment):
-        return args[-1]
-    return None
-
-
-def extract_shell_write_targets(command: str) -> list[str]:
-    """Return skill-module destinations of redirect, tee, cp, mv, or sed -i."""
-    raws = _extract_redirect_targets(command)
-    for segment in _extract_shell_segments(command):
-        dest = _extract_command_dest_targets(segment)
-        if dest:
-            raws.append(dest)
-    found: list[str] = []
-    for raw in raws:
-        if raw and is_skill_module_path(raw) and raw not in found:
-            found.append(raw)
-    return found
 
 
 def find_module_stateless_reason(path: str, text: str) -> str | None:

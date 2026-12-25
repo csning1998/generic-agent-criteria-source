@@ -20,7 +20,6 @@ from engineering_principles.gates.stateless import find_module_stateless_reason
 from engineering_principles.gates.stateless import find_stop_stateless_reason
 from engineering_principles.gates.stateless import record_skill_module_write
 from engineering_principles.gates.stateless import resolve_skill_module_paths
-from engineering_principles.runtime.config import GREEN_AUTH_RE
 from engineering_principles.runtime.config import MAX_STOP_CONTINUATIONS
 from engineering_principles.runtime.config import MUTATING_TOOLS
 from engineering_principles.runtime.config import READ_TOOLS
@@ -50,6 +49,7 @@ from engineering_principles.runtime.state import is_hook_disabled
 from engineering_principles.runtime.state import load_state
 from engineering_principles.runtime.state import persist_state
 from engineering_principles.runtime.state import resolve_workspace_root
+from engineering_principles.tdd.auth import find_ask_question_deny_reason
 from engineering_principles.tdd.auth import record_tdd_prompt_authorization
 from engineering_principles.tdd.commands import reconcile_tdd_pending_commands
 from engineering_principles.tdd.state_machine import find_tdd_stop_block_reason
@@ -110,46 +110,6 @@ def _find_module_stateless_violation(
             reason = find_module_stateless_reason(item, blob)
             if reason:
                 return reason
-    return None
-
-
-def _extract_nested_texts(value: Any) -> list[str]:
-    """Collect string leaves recursively from dicts and lists."""
-    if isinstance(value, str):
-        return [value]
-    if isinstance(value, dict):
-        items: list[str] = []
-        for child in value.values():
-            items.extend(_extract_nested_texts(child))
-        return items
-    if isinstance(value, list):
-        items = []
-        for child in value:
-            items.extend(_extract_nested_texts(child))
-        return items
-    return []
-
-
-def find_ask_question_deny_reason(payload: dict[str, Any]) -> str | None:
-    """Block ask_question attempts to solicit or substitute green auth."""
-    if normalize_tool(payload) != "askquestion":
-        return None
-    state = load_state(payload)
-    stage = str(state.get("tdd_stage") or "idle")
-    if stage not in {
-        "red_pending_verification",
-        "red_verified",
-    }:
-        return None
-    combined = "\n".join(_extract_nested_texts(extract_tool_input(payload)))
-    if not combined:
-        return None
-    if "授權轉綠" in combined or GREEN_AUTH_RE.search(combined):
-        return (
-            "TDD gate (§ 202): ask_question MUST NOT solicit or substitute "
-            "for green authorization. Present failing red test output in "
-            "response prose and wait for explicit chat authorization."
-        )
     return None
 
 

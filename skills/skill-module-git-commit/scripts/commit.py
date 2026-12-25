@@ -90,6 +90,55 @@ def batch_paths(batch: Any) -> list[str] | None:
     return paths
 
 
+def _validate_commit_config(
+    cfg: dict[str, Any],
+) -> tuple[Path, list[Any], int, bool] | str:
+    """Validate top-level commit payload fields or return an error string."""
+    repo = Path(cfg.get("repo_root") or "")
+    commits = cfg.get("commits")
+    try:
+        header_max = int(cfg.get("header_max") or 100)
+    except (TypeError, ValueError):
+        return "invalid header_max"
+    execute = bool(cfg.get("execute"))
+    if not repo or not isinstance(commits, list):
+        return "repo_root or commits missing"
+    if not repo.is_absolute():
+        return "repo_root must be an absolute path"
+    top = git_toplevel(repo)
+    if top is None or top != repo.resolve():
+        return "repo_root is not the git toplevel"
+    if cfg.get("allow_push"):
+        return "git push is forbidden"
+    return repo, commits, header_max, execute
+
+
+def _execute_commit_batch(
+    repo: Path, batch: Any, header_max: int, execute: bool
+) -> tuple[list[str], str | None, str | None]:
+    """Validate and optionally apply one commit batch."""
+    paths = batch_paths(batch)
+    message = batch.get("message") if isinstance(batch, dict) else None
+    if paths is None or not isinstance(message, str) or not message:
+        return [], None, "each commit needs paths and message"
+    if "\n" in message or len(message) >= header_max:
+        return [], None, f"invalid header: {message!r}"
+    for path in paths:
+        if not path_is_inside_repo(repo, path):
+            return [], None, f"path outside repo_root: {path}"
+    commands = shell_commit_command(paths, message)
+    if not execute:
+        return commands, None, None
+    add = run_git(repo, ["add", "--", *paths])
+    if add.returncode != 0:
+        return [], None, add.stderr or "git add failed"
+    commit = run_git(repo, ["commit", "-m", message])
+    if commit.returncode != 0:
+        return [], None, commit.stderr or "git commit failed"
+    sha = run_git(repo, ["rev-parse", "HEAD"])
+    return commands, (sha.stdout or "").strip(), None
+
+
 def main() -> int:
     """Read payload_path and add plus commit, or print commands."""
     if len(sys.argv) != 2:
@@ -97,46 +146,22 @@ def main() -> int:
     cfg = load_payload(sys.argv[1])
     if isinstance(cfg, str):
         return emit_fail(cfg)
-    repo = Path(cfg.get("repo_root") or "")
-    commits = cfg.get("commits")
-    try:
-        header_max = int(cfg.get("header_max") or 100)
-    except (TypeError, ValueError):
-        return emit_fail("invalid header_max")
-    execute = bool(cfg.get("execute"))
-    if not repo or not isinstance(commits, list):
-        return emit_fail("repo_root or commits missing")
-    if not repo.is_absolute():
-        return emit_fail("repo_root must be an absolute path")
-    top = git_toplevel(repo)
-    if top is None or top != repo.resolve():
-        return emit_fail("repo_root is not the git toplevel")
-    if cfg.get("allow_push"):
-        return emit_fail("git push is forbidden")
+    validated = _validate_commit_config(cfg)
+    if isinstance(validated, str):
+        return emit_fail(validated)
+    repo, commits, header_max, execute = validated
 
     commands: list[str] = []
     committed: list[str] = []
     for batch in commits:
-        paths = batch_paths(batch)
-        message = batch.get("message") if isinstance(batch, dict) else None
-        if paths is None or not isinstance(message, str) or not message:
-            return emit_fail("each commit needs paths and message")
-        if "\n" in message or len(message) >= header_max:
-            return emit_fail(f"invalid header: {message!r}")
-        for path in paths:
-            if not path_is_inside_repo(repo, path):
-                return emit_fail(f"path outside repo_root: {path}")
-        commands.extend(shell_commit_command(paths, message))
-        if not execute:
-            continue
-        add = run_git(repo, ["add", "--", *paths])
-        if add.returncode != 0:
-            return emit_fail(add.stderr or "git add failed")
-        commit = run_git(repo, ["commit", "-m", message])
-        if commit.returncode != 0:
-            return emit_fail(commit.stderr or "git commit failed")
-        sha = run_git(repo, ["rev-parse", "HEAD"])
-        committed.append((sha.stdout or "").strip())
+        batch_cmds, sha, error = _execute_commit_batch(
+            repo, batch, header_max, execute
+        )
+        if error is not None:
+            return emit_fail(error)
+        commands.extend(batch_cmds)
+        if sha is not None:
+            committed.append(sha)
 
     result = {
         "ok": True,

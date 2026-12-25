@@ -42,6 +42,96 @@ def validate_tables(cfg: dict[str, Any]) -> str | None:
     return None
 
 
+def _parse_conventional_header(
+    title: str, type_from_conv: dict[str, str]
+) -> tuple[str | None, str, bool]:
+    """Parse conventional-commit prefix into (conv_type, scope, bang)."""
+    if not type_from_conv:
+        return None, "", False
+    keys = sorted(type_from_conv, key=len, reverse=True)
+    pattern = (
+        r"^(?P<type>"
+        + "|".join(re.escape(k) for k in keys)
+        + r")(?:\((?P<scope>[^)]+)\))?(?P<bang>!)?:\s"
+    )
+    match = re.match(pattern, title.strip(), re.I)
+    if not match:
+        return None, "", False
+    return (
+        match.group("type").lower(),
+        match.group("scope") or "",
+        bool(match.group("bang")),
+    )
+
+
+def _derive_type_labels(
+    conv_type: str | None,
+    bang: bool,
+    current: list[str],
+    allowlist: set[str],
+    type_from_conv: dict[str, str],
+    cfg: dict[str, Any],
+) -> set[str]:
+    """Return type:: labels implied by commit header or existing labels."""
+    if conv_type is not None:
+        labels = {type_from_conv[conv_type]}
+        bang_adds = cfg.get("bang_adds")
+        if bang and bang_adds:
+            labels.add(bang_adds)
+        return labels
+    for name in current:
+        if name.startswith("type::") and name in allowlist:
+            return {name}
+    return set()
+
+
+def _resolve_area_label(
+    blob: str,
+    current: list[str],
+    allowlist: set[str],
+    path: str,
+    cfg: dict[str, Any],
+) -> str | None:
+    """Resolve the single area:: label using patterns, current, or repo map."""
+    for item in cfg.get("area_patterns") or []:
+        if re.search(item["pattern"], blob, re.I):
+            return item["label"]
+    for name in current:
+        if name.startswith("area::") and name in allowlist:
+            return name
+    old_area = cfg.get("old_area") or {}
+    for name in current:
+        if name in old_area:
+            return old_area[name]
+    return (cfg.get("repo_area") or {}).get(path)
+
+
+def _derive_retained_labels(
+    current: list[str],
+    allowlist: set[str],
+    keep_exact: set[str],
+    accepted: set[str],
+    cfg: dict[str, Any],
+) -> set[str]:
+    """Return kept exact, kept prefix, and renamed labels from current."""
+    keep_prefixes = list(cfg.get("keep_prefixes") or [])
+    rename = cfg.get("rename") or {}
+    retained: set[str] = set()
+    for name in current:
+        if name in keep_exact:
+            retained.add(name)
+        if name in allowlist and any(
+            name.startswith(prefix) for prefix in keep_prefixes
+        ):
+            retained.add(name)
+        if name in rename:
+            target = rename[name]
+            if target not in accepted:
+                raise ValueError(f"rename target not in allowlist: {target}")
+            retained.add(target)
+    return retained
+
+
 def compute_labels(
     title: str,
     current: list[str],
@@ -54,77 +144,23 @@ def compute_labels(
         raise ValueError("tables.allowlist missing")
     keep_exact = set(cfg.get("keep_exact") or [])
     accepted = allowlist | keep_exact
-    keep_prefixes = list(cfg.get("keep_prefixes") or [])
     type_from_conv = {
         k.lower(): v for k, v in (cfg.get("type_from_conv") or {}).items()
     }
-    out: set[str] = set()
-
-    conv_type = None
-    scope = ""
-    bang = False
-    if type_from_conv:
-        keys = sorted(type_from_conv, key=len, reverse=True)
-        pattern = (
-            r"^(?P<type>"
-            + "|".join(re.escape(k) for k in keys)
-            + r")(?:\((?P<scope>[^)]+)\))?(?P<bang>!)?:\s"
-        )
-        match = re.match(pattern, title.strip(), re.I)
-        if match:
-            conv_type = match.group("type").lower()
-            scope = match.group("scope") or ""
-            bang = bool(match.group("bang"))
-
-    if conv_type is not None:
-        out.add(type_from_conv[conv_type])
-        bang_adds = cfg.get("bang_adds")
-        if bang and bang_adds:
-            out.add(bang_adds)
-    else:
-        for name in current:
-            if name.startswith("type::") and name in allowlist:
-                out.add(name)
-                break
-
-    blob = f"{scope} {title}"
-    area = None
-    for item in cfg.get("area_patterns") or []:
-        if re.search(item["pattern"], blob, re.I):
-            area = item["label"]
-            break
-    if area is None:
-        for name in current:
-            if name.startswith("area::") and name in allowlist:
-                area = name
-                break
-    if area is None:
-        old_area = cfg.get("old_area") or {}
-        for name in current:
-            if name in old_area:
-                area = old_area[name]
-                break
-    if area is None:
-        area = (cfg.get("repo_area") or {}).get(path)
+    conv_type, scope, bang = _parse_conventional_header(title, type_from_conv)
+    out = _derive_type_labels(
+        conv_type, bang, current, allowlist, type_from_conv, cfg
+    )
+    area = _resolve_area_label(
+        f"{scope} {title}", current, allowlist, path, cfg
+    )
     if area:
         out.add(area)
-
     haystack = f"{title} {scope} {' '.join(current)}".lower()
     for item in cfg.get("title_contains") or []:
         if item["needle"].lower() in haystack:
             out.add(item["add"])
-
-    rename = cfg.get("rename") or {}
-    for name in current:
-        if name in keep_exact:
-            out.add(name)
-        for prefix in keep_prefixes:
-            if name.startswith(prefix) and name in allowlist:
-                out.add(name)
-        if name in rename:
-            target = rename[name]
-            if target not in accepted:
-                raise ValueError(f"rename target not in allowlist: {target}")
-            out.add(target)
-
+    out.update(
+        _derive_retained_labels(current, allowlist, keep_exact, accepted, cfg)
+    )
     return sorted(name for name in out if name in accepted)

@@ -50,216 +50,79 @@ class AdapterSpec:
     scenario_id: str | None = None
 
 
+_CLAUDE_HOOK_FILES = (
+    "gate-check.py",
+    "gate_check.py",
+    "command_guards.py",
+    "envelope.py",
+    "post-write-review.py",
+    "post_write_review.py",
+    "register_rules.py",
+    "scenario_parser.py",
+)
+_CURSOR_HOOK_FILES = (
+    "stop-output-scan.py",
+    "stop_output_scan.py",
+    "skill-module-gate.py",
+    "skill_module_gate.py",
+)
+_L2_SYMLINK_PAIRS = (
+    ("markdown.md", "lang_md.md"),
+    ("hcl.md", "lang_hcl.md"),
+    ("typescript.md", "lang_ts.md"),
+    ("ipynb.md", "lang_ipynb.md"),
+    ("yaml.md", "lang_yaml.md"),
+    ("golang.md", "lang_go.md"),
+)
+
 _STATIC_SPECS: tuple[AdapterSpec, ...] = (
+    AdapterSpec(_AGENT_CRITERIA_SRC, ".agents/AGENTS.md", MODE_SYMLINK),
+    AdapterSpec(_AGENT_CRITERIA_SRC, ".gemini/GEMINI.md", MODE_SYMLINK),
     AdapterSpec(
-        source=_AGENT_CRITERIA_SRC,
-        dest=".agents/AGENTS.md",
-        mode=MODE_SYMLINK,
+        f"{_CLAUDE_HOOKS_DIR}/CLAUDE.md", ".claude/CLAUDE.md", MODE_COPY
+    ),
+    *(
+        AdapterSpec(
+            f"{_CLAUDE_HOOKS_DIR}/{name}", f"{prefix}/{name}", MODE_COPY
+        )
+        for prefix in (".claude/hooks", ".cursor/hooks")
+        for name in _CLAUDE_HOOK_FILES
+    ),
+    *(
+        AdapterSpec(
+            f"hooks/adapters/cursor/{name}",
+            f".cursor/hooks/{name}",
+            MODE_COPY,
+        )
+        for name in _CURSOR_HOOK_FILES
     ),
     AdapterSpec(
-        source=_AGENT_CRITERIA_SRC,
-        dest=".gemini/GEMINI.md",
-        mode=MODE_SYMLINK,
+        "hooks/adapters/cursor/hooks.json", ".cursor/hooks.json", MODE_COPY
     ),
+    AdapterSpec("hooks/adapters/skills", ".agents/skills", MODE_SYMLINK),
+    AdapterSpec("hooks/criteria", ".agents/criteria", MODE_SYMLINK),
     AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/CLAUDE.md",
-        dest=".claude/CLAUDE.md",
-        mode=MODE_COPY,
+        "rules/ENGINEERING_PRINCIPLES.md",
+        ".agents/ENGINEERING_PRINCIPLES.md",
+        MODE_SYMLINK,
     ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/gate-check.py",
-        dest=".claude/hooks/gate-check.py",
-        mode=MODE_COPY,
+    *(
+        AdapterSpec(f"{_L2_DIR}/{src}", f"{prefix}/{dst}", MODE_SYMLINK)
+        for prefix in (".claude", ".gemini")
+        for src, dst in _L2_SYMLINK_PAIRS
     ),
+    AdapterSpec("rules", ".grok/rules", MODE_SYMLINK),
+    AdapterSpec("skills", DEST_GROK_SKILLS, MODE_SYMLINK),
+    AdapterSpec("hooks", ".grok/hooks", MODE_SYMLINK),
+    AdapterSpec("roles", ".grok/roles", MODE_SYMLINK),
+    AdapterSpec(_CONTEXTS_SRC, ".grok/contexts.toml", MODE_SYMLINK),
+    AdapterSpec(_CONTEXTS_SRC, ".claude/contexts.toml", MODE_SYMLINK),
+    AdapterSpec(_CONTEXTS_SRC, ".gemini/contexts.toml", MODE_SYMLINK),
+    AdapterSpec("skills", DEST_GEMINI_SKILLS, MODE_SYMLINK),
     AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/gate_check.py",
-        dest=".claude/hooks/gate_check.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/command_guards.py",
-        dest=".claude/hooks/command_guards.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/post-write-review.py",
-        dest=".claude/hooks/post-write-review.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/post_write_review.py",
-        dest=".claude/hooks/post_write_review.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/register_rules.py",
-        dest=".claude/hooks/register_rules.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/scenario_parser.py",
-        dest=".claude/hooks/scenario_parser.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/gate-check.py",
-        dest=".cursor/hooks/gate-check.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/gate_check.py",
-        dest=".cursor/hooks/gate_check.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/command_guards.py",
-        dest=".cursor/hooks/command_guards.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/post-write-review.py",
-        dest=".cursor/hooks/post-write-review.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/post_write_review.py",
-        dest=".cursor/hooks/post_write_review.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/register_rules.py",
-        dest=".cursor/hooks/register_rules.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source=f"{_CLAUDE_HOOKS_DIR}/scenario_parser.py",
-        dest=".cursor/hooks/scenario_parser.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source="hooks/adapters/cursor/stop-output-scan.py",
-        dest=".cursor/hooks/stop-output-scan.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source="hooks/adapters/cursor/stop_output_scan.py",
-        dest=".cursor/hooks/stop_output_scan.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source="hooks/adapters/cursor/skill-module-gate.py",
-        dest=".cursor/hooks/skill-module-gate.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source="hooks/adapters/cursor/skill_module_gate.py",
-        dest=".cursor/hooks/skill_module_gate.py",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source="hooks/adapters/cursor/hooks.json",
-        dest=".cursor/hooks.json",
-        mode=MODE_COPY,
-    ),
-    AdapterSpec(
-        source="hooks/adapters/skills",
-        dest=".agents/skills",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source="hooks/criteria",
-        dest=".agents/criteria",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source="rules/ENGINEERING_PRINCIPLES.md",
-        dest=".agents/ENGINEERING_PRINCIPLES.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/markdown.md",
-        dest=".claude/lang_md.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/hcl.md",
-        dest=".claude/lang_hcl.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/typescript.md",
-        dest=".claude/lang_ts.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/ipynb.md",
-        dest=".claude/lang_ipynb.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/yaml.md",
-        dest=".claude/lang_yaml.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/golang.md",
-        dest=".claude/lang_go.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/markdown.md",
-        dest=".gemini/lang_md.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/hcl.md",
-        dest=".gemini/lang_hcl.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/typescript.md",
-        dest=".gemini/lang_ts.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/ipynb.md",
-        dest=".gemini/lang_ipynb.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/yaml.md",
-        dest=".gemini/lang_yaml.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=f"{_L2_DIR}/golang.md",
-        dest=".gemini/lang_go.md",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(source="rules", dest=".grok/rules", mode=MODE_SYMLINK),
-    AdapterSpec(source="skills", dest=DEST_GROK_SKILLS, mode=MODE_SYMLINK),
-    AdapterSpec(source="hooks", dest=".grok/hooks", mode=MODE_SYMLINK),
-    AdapterSpec(source="roles", dest=".grok/roles", mode=MODE_SYMLINK),
-    AdapterSpec(
-        source=_CONTEXTS_SRC,
-        dest=".grok/contexts.toml",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=_CONTEXTS_SRC,
-        dest=".claude/contexts.toml",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(
-        source=_CONTEXTS_SRC,
-        dest=".gemini/contexts.toml",
-        mode=MODE_SYMLINK,
-    ),
-    AdapterSpec(source="skills", dest=DEST_GEMINI_SKILLS, mode=MODE_SYMLINK),
-    AdapterSpec(
-        source="hooks/adapters/antigravity/hooks.json",
-        dest=".gemini/config/hooks.json",
-        mode=MODE_TEMPLATE,
+        "hooks/adapters/antigravity/hooks.json",
+        ".gemini/config/hooks.json",
+        MODE_TEMPLATE,
     ),
 )
 

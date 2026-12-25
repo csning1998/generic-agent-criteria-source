@@ -68,15 +68,6 @@ module "workload_identity_federation" {
   }
 }
 
-# ./governance of parent-group-governance writes the reviewer CI variables. Terraform forgets the variables without deletion.
-removed {
-  from = module.code_reviewer
-
-  lifecycle {
-    destroy = false
-  }
-}
-
 module "github_mirror" {
   source  = "gitlab.com/csning1998-lab/provisioner-github-mirror/gitlab"
   version = "0.3.1"

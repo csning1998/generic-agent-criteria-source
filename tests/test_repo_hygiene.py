@@ -29,14 +29,6 @@ _LEGACY_COMPLEXITY_ALLOWLIST: dict[str, int] = {
     "hooks/adapters/claude/scenario_parser.py:parse_frontmatter": 31,
     "hooks/adapters/claude/scenario_parser.py:parse_languages_entries": 24,
     "hooks/context_docs/resolve.py:_parse_cli_arguments": 19,
-    "hooks/engineering_principles/module_stateless.py:"
-    "_find_filled_table_hit": 29,
-    "hooks/engineering_principles/module_stateless.py:"
-    "extract_shell_write_payloads": 28,
-    "hooks/engineering_principles/module_stateless.py:"
-    "extract_shell_write_targets": 18,
-    "hooks/engineering_principles/module_stateless.py:"
-    "resolve_skill_module_paths": 16,
 }
 _COGNITIVE_BRANCH_NODES = (
     ast.If,

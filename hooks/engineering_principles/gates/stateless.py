@@ -122,24 +122,36 @@ def _is_path_rename(value: object) -> bool:
     return set(value) <= {"from", "to"}
 
 
+def _find_dict_table_hit(mapping: dict[object, object]) -> str | None:
+    """Return a mapping-table hit for direct keys or nested dict values."""
+    for key, item in mapping.items():
+        if key not in TABLE_KEYS or _is_placeholder_only(item):
+            continue
+        if key == "rename" and _is_path_rename(item):
+            continue
+        return f"mapping table: {key}"
+    for item in mapping.values():
+        hit = _find_filled_table_hit(item)
+        if hit:
+            return hit
+    return None
+
+
+def _find_list_table_hit(items: list[object]) -> str | None:
+    """Return a mapping-table hit inside a list of JSON values."""
+    for item in items:
+        hit = _find_filled_table_hit(item)
+        if hit:
+            return hit
+    return None
+
+
 def _find_filled_table_hit(value: object) -> str | None:
     """Return a mapping-table label when a JSON value bakes table data."""
     if isinstance(value, dict):
-        for key, item in value.items():
-            if key not in TABLE_KEYS or _is_placeholder_only(item):
-                continue
-            if key == "rename" and _is_path_rename(item):
-                continue
-            return f"mapping table: {key}"
-        for item in value.values():
-            hit = _find_filled_table_hit(item)
-            if hit:
-                return hit
-    elif isinstance(value, list):
-        for item in value:
-            hit = _find_filled_table_hit(item)
-            if hit:
-                return hit
+        return _find_dict_table_hit(value)
+    if isinstance(value, list):
+        return _find_list_table_hit(value)
     return None
 
 
@@ -219,44 +231,70 @@ def extract_heredoc_bodies(command: str) -> list[str]:
     return [match.group(3) for match in HEREDOC_RE.finditer(command or "")]
 
 
+def _extract_regex_body(pattern: re.Pattern[str], segment: str) -> list[str]:
+    """Return stripped body group when pattern matches a shell segment."""
+    match = pattern.search(segment)
+    if not match:
+        return []
+    body = match.group("body").strip()
+    return [body] if body else []
+
+
+def _extract_segment_write_payloads(segment: str) -> list[str]:
+    """Return prospective written text extracted from one shell segment."""
+    tokens = _extract_tokens(segment)
+    if not tokens:
+        return []
+    head = tokens[0]
+    if head == "echo":
+        return _extract_regex_body(ECHO_RE, segment)
+    if head == "printf":
+        return _extract_regex_body(PRINTF_RE, segment)
+    if head == "sed" and _has_sed_in_place(segment):
+        args = _extract_positional_args(tokens)
+        return args[:-1] if len(args) >= 2 else []
+    return []
+
+
 def extract_shell_write_payloads(command: str) -> list[str]:
     """Return text a shell write would put on disk."""
     blobs = extract_heredoc_bodies(command)
     for segment in _extract_shell_segments(command):
-        tokens = _extract_tokens(segment)
-        if not tokens:
-            continue
-        head = tokens[0]
-        if head == "echo":
-            match = ECHO_RE.search(segment)
-            if match and match.group("body").strip():
-                blobs.append(match.group("body").strip())
-        elif head == "printf":
-            match = PRINTF_RE.search(segment)
-            if match and match.group("body").strip():
-                blobs.append(match.group("body").strip())
-        elif head == "sed" and _has_sed_in_place(segment):
-            args = _extract_positional_args(tokens)
-            if len(args) >= 2:
-                blobs.extend(args[:-1])
+        blobs.extend(_extract_segment_write_payloads(segment))
     return blobs
+
+
+def _extract_redirect_targets(command: str) -> list[str]:
+    """Return raw targets following shell redirection or tee operators."""
+    return [
+        match.group(1) or match.group(2) or match.group(3) or ""
+        for match in WRITE_TARGET_RE.finditer(command or "")
+    ]
+
+
+def _extract_command_dest_targets(segment: str) -> str | None:
+    """Return destination argument for cp, mv, or in-place sed segments."""
+    tokens = _extract_tokens(segment)
+    if not tokens:
+        return None
+    head = tokens[0]
+    args = _extract_positional_args(tokens)
+    if not args:
+        return None
+    if head in {"cp", "mv"}:
+        return args[-1]
+    if head == "sed" and _has_sed_in_place(segment):
+        return args[-1]
+    return None
 
 
 def extract_shell_write_targets(command: str) -> list[str]:
     """Return skill-module destinations of redirect, tee, cp, mv, or sed -i."""
-    raws: list[str] = []
-    for match in WRITE_TARGET_RE.finditer(command or ""):
-        raws.append(match.group(1) or match.group(2) or match.group(3) or "")
+    raws = _extract_redirect_targets(command)
     for segment in _extract_shell_segments(command):
-        tokens = _extract_tokens(segment)
-        if not tokens:
-            continue
-        head = tokens[0]
-        args = _extract_positional_args(tokens)
-        if head in {"cp", "mv"} and args:
-            raws.append(args[-1])
-        elif head == "sed" and _has_sed_in_place(segment) and args:
-            raws.append(args[-1])
+        dest = _extract_command_dest_targets(segment)
+        if dest:
+            raws.append(dest)
     found: list[str] = []
     for raw in raws:
         if raw and is_skill_module_path(raw) and raw not in found:
@@ -312,6 +350,19 @@ def normalize_module_path(path: str) -> str:
         return str(candidate)
 
 
+def _resolve_candidate_module_path(
+    raw: str, root: Path, workspace: str
+) -> str | None:
+    """Resolve one candidate path when it is in scope and under a module."""
+    candidate = Path(raw).expanduser()
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    resolved = normalize_module_path(str(candidate))
+    if workspace and not _is_path_in_scope(resolved, workspace):
+        return None
+    return resolved if is_skill_module_path(resolved) else None
+
+
 def resolve_skill_module_paths(
     path: str,
     text: str,
@@ -321,20 +372,11 @@ def resolve_skill_module_paths(
     """Return skill-module paths named by a write target or a shell write."""
     found: list[str] = []
     root = Path(cwd).expanduser() if cwd else Path.cwd()
-    candidates: list[str] = []
-    if path and is_skill_module_path(path):
-        candidates.append(path)
+    candidates = [path] if path and is_skill_module_path(path) else []
     candidates.extend(extract_shell_write_targets(text or ""))
     for raw in candidates:
-        candidate = Path(raw).expanduser()
-        if not candidate.is_absolute():
-            candidate = root / candidate
-        resolved = normalize_module_path(str(candidate))
-        if resolved in found:
-            continue
-        if workspace and not _is_path_in_scope(resolved, workspace):
-            continue
-        if is_skill_module_path(resolved):
+        resolved = _resolve_candidate_module_path(raw, root, workspace)
+        if resolved and resolved not in found:
             found.append(resolved)
     return found
 

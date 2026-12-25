@@ -7,18 +7,19 @@ import sys
 import traceback
 from typing import Any
 
-from engineering_principles.evaluate import find_drift_gate_reason
-from engineering_principles.evaluate import find_write_deny_reason
-from engineering_principles.evaluate import record_leave
-from engineering_principles.evaluate import record_mutation
-from engineering_principles.evaluate import record_read
-from engineering_principles.module_stateless import derive_composed_module_text
-from engineering_principles.module_stateless import emit_post_write_scan
-from engineering_principles.module_stateless import extract_shell_write_payloads
-from engineering_principles.module_stateless import find_module_stateless_reason
-from engineering_principles.module_stateless import find_stop_stateless_reason
-from engineering_principles.module_stateless import record_skill_module_write
-from engineering_principles.module_stateless import resolve_skill_module_paths
+from engineering_principles.gates.drift import find_drift_gate_reason
+from engineering_principles.gates.drift import record_mutation
+from engineering_principles.gates.drift import record_read
+from engineering_principles.gates.iac import find_write_deny_reason
+from engineering_principles.gates.iac import record_leave
+from engineering_principles.gates.selinux import find_selinux_deny_reason
+from engineering_principles.gates.stateless import derive_composed_module_text
+from engineering_principles.gates.stateless import emit_post_write_scan
+from engineering_principles.gates.stateless import extract_shell_write_payloads
+from engineering_principles.gates.stateless import find_module_stateless_reason
+from engineering_principles.gates.stateless import find_stop_stateless_reason
+from engineering_principles.gates.stateless import record_skill_module_write
+from engineering_principles.gates.stateless import resolve_skill_module_paths
 from engineering_principles.runtime.config import GREEN_AUTH_RE
 from engineering_principles.runtime.config import MAX_STOP_CONTINUATIONS
 from engineering_principles.runtime.config import MUTATING_TOOLS
@@ -49,7 +50,6 @@ from engineering_principles.runtime.state import is_hook_disabled
 from engineering_principles.runtime.state import load_state
 from engineering_principles.runtime.state import persist_state
 from engineering_principles.runtime.state import resolve_workspace_root
-from engineering_principles.selinux_gate import find_selinux_deny_reason
 from engineering_principles.tdd_gate import find_tdd_stop_block_reason
 from engineering_principles.tdd_gate import find_tdd_write_deny_reason
 from engineering_principles.tdd_gate import reconcile_tdd_pending_commands
